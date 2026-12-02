@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Parcours NAV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: coach exigeant mais clair, une notion à la fois
+   IDEA: un carnet de progression de stage pilote, des cases qui se remplissent
+   PICTURE: la carte des compétences avec leurs jauges de maîtrise
+   COLOUR and TYPE: fond nuit, jaune valeur, vert maîtrisé, rouge à revoir ; Archivo large
+   LAYOUT: accueil = carte + bouton séance ; séance = leçon, question, pavé, correction */
+:root{color-scheme:dark;--bg:#0b0f17;--panel:#141b28;--p2:#1b2435;--line:#273247;--ink:#eef2f8;--mut:#8b97ab;--y:#ffd23f;--ok:#3ddc84;--ko:#ff5c72;--b:#5b8cff;--o:#ffa24c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:600px;margin:0 auto;padding:14px 14px max(16px,env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+h1{font-size:30px;line-height:1.05;margin:2px 0 4px;font-weight:800;font-stretch:115%}
+h2{font-size:19px;margin:18px 0 8px}
+.mut{color:var(--mut);font-size:14px}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.big{font-size:44px;font-weight:800;font-stretch:115%;color:var(--y);line-height:1}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn{border:none;border-radius:14px;background:var(--y);color:#111;font:800 18px Archivo,sans-serif;min-height:56px;padding:0 18px;width:100%;margin-top:10px;cursor:pointer}
+.btn.sec{background:var(--p2);color:var(--ink);font-weight:700;font-size:16px}
+.sk{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel);margin:6px 0;border:1px solid var(--line);width:100%;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.sk .n{flex:1;font-weight:600;font-size:15px}
+.sk .due{font-size:11px;font-weight:800;color:var(--o)}
+.gauge{display:flex;gap:3px}.gauge i{width:12px;height:12px;border-radius:3px;background:var(--line)}
+.gauge i.f{background:var(--ok)}.gauge i.h{background:var(--y)}
+.top{display:flex;align-items:center;gap:10px}
+.top button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px;font:600 14px Archivo,sans-serif}
+.bar{flex:1;height:6px;background:var(--panel);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--y);width:0;transition:width .3s}
+.lesson{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--y);border-radius:0 14px 14px 0;padding:14px 16px;margin:14px 0;font-size:16px}
+.lesson b{color:var(--y)}.lesson table{border-collapse:collapse;margin:8px 0;font-size:14px}.lesson td,.lesson th{border:1px solid var(--line);padding:3px 7px;text-align:center}
+.lesson .ex{color:var(--mut);font-size:14px;margin-top:6px}
+.q{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 2px;min-height:170px}
+.tag{font-size:12px;font-weight:800;color:var(--b)}
+.qt{font-size:clamp(21px,5.6vw,26px);font-weight:700;line-height:1.3;margin:6px 0 10px}
+.qt em{font-style:normal;color:var(--y)}
+.ans{display:flex;align-items:baseline;gap:8px;min-height:56px;border-bottom:3px solid var(--line);padding:4px 2px}
+.ans .v{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums}.ans .u{color:var(--mut);font-size:18px}
+.ans.ok{border-color:var(--ok)}.ans.ok .v{color:var(--ok)}.ans.ko{border-color:var(--ko)}.ans.ko .v{color:var(--ko)}
+.fb{min-height:60px;margin-top:10px}.fb .h{font-weight:800}.fb .c{color:var(--mut);margin-top:2px}.fb .c b{color:var(--y)}
+.fb .rl{background:none;border:none;color:var(--b);font:700 14px Archivo,sans-serif;padding:6px 0;cursor:pointer}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pad button,.ch button{border:none;border-radius:14px;background:var(--panel);color:var(--ink);font:700 26px Archivo,sans-serif;min-height:58px;touch-action:manipulation;cursor:pointer}
+.pad button:active,.ch button:active{background:var(--line)}
+.pad .ok{background:var(--b);font-size:20px}.pad .sm{font-size:20px;color:var(--mut)}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ch button{font-size:17px;min-height:68px;padding:6px 10px;line-height:1.25}
+.ch button.good{background:var(--ok);color:#06210f}.ch button.bad{background:var(--ko);color:#2a0008}
+.sum div{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+/* ============ OUTILS ============ */
+const R=(a,b,s=1)=>a+s*Math.floor(Math.random()*(Math.floor((b-a)/s)+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const m360=x=>((Math.round(x)%360)+360)%360;
+const d3=x=>String(m360(x)).padStart(3,'0');
+const fr=(x,n=0)=>Number(x).toFixed(n).replace('.',',');
+const sg=x=>(x>0?'+':x<0?'−':'')+fr(Math.abs(x));
+const SIN={10:.2,20:.3,30:.5,40:.6,45:.7,50:.8,60:.9,70:.9,80:1};
+const COS={10:1,20:.9,30:.9,40:.8,45:.7,50:.6,60:.5,70:.3,80:.2};
+const angOf=r=>r<=.29?15:r<=.4?20:r<=.6?25:r<=.75?35:45;
+const qcm=(bank)=>()=>{const [q,good,...bad]=pick(bank);return{q,ch:shuffle([good,...bad]).slice(0,4),a:good,how:`Réponse : <b>${good}</b>`}};
+
+/* ============ COMPÉTENCES ============ */
+const SK=[
+/* ---- VITESSES ---- */
+{id:'v1',sec:'Vitesses',n:'Définitions et instruments',
+ rule:`<b>Vi</b> lue à l'anémomètre → <b>Vc</b> (erreurs instrument + antenne) → <b>Ve</b> (compressibilité) → <b>Vp</b> (densité : altitude + température).<br><b>Mach</b> = Vp / a, au machmètre. <b>Vs</b> au GPS. La centrale aérodynamique calcule Vc, Vp et Mach. 1 kt = 1 NM/h.`,
+ g:[qcm([['Quel instrument donne la vitesse sol ?','GPS','Anémomètre','Machmètre','Centrale aérodynamique'],
+  ['La Vc, c\'est la Vi corrigée…','des erreurs d\'instrument et d\'antenne','de la compressibilité','de la densité','du vent'],
+  ['La Ve, c\'est la Vc corrigée…','de la compressibilité','des erreurs d\'antenne','de la température','du vent'],
+  ['La Vp, c\'est la vitesse…','vraie dans la masse d\'air','par rapport au sol','lue sur l\'anémomètre','corrigée du vent'],
+  ['1 kt, c\'est…','1 NM par heure','1 km par heure','1 NM par minute','1 m par seconde'],
+  ['Le nombre de Mach, c\'est…','Vp / vitesse du son','Vc / vitesse du son','Vs / vitesse du son','vitesse du son / Vp'],
+  ['Qu\'affiche l\'anémomètre ?','La Vi','La Vp','La Vs','Le Mach'],
+  ['Vs = …','Vp + vent effectif','Vc + vent effectif','Vp − vent traversier','Vi + vent effectif']])]},
+{id:'v2',sec:'Vitesses',n:'Vi → Vc',rule:`L'erreur Vi→Vc est <b>donnée par l'énoncé</b>. On l'applique avec son signe : Vi 220, +2 % → 220 + 4,4 = <b>224 kt</b>.`,
+ g:[()=>{const Vi=R(15,30)*10,p=pick([-3,-2,-1,1,2,3]);const v=Vi*(1+p/100);return{q:`<em>Vi ${Vi}</em>, erreur <em>${p>0?'+':''}${p} %</em>. Vc ?`,a:v,tol:1,u:'kt',how:`${Vi} ${p<0?'−':'+'} ${fr(Math.abs(Vi*p/100),1)} = <b>${fr(v,1)} kt</b>`}}]},
+{id:'v3',sec:'Vitesses',n:'Température ISA et écart',rule:`<b>ISA = 15 − 2 × FL/10</b> (en °C). Au-dessus de FL360 : <b>−56,5 °C</b>.<br>Écart = T réelle − T ISA. Plus chaud = ISA +.<div class="ex">FL250 → 15 − 50 = −35 °C. Il fait −40 → ISA −5.</div>`,
+ g:[()=>{const FL=R(5,41)*10;const v=Math.max(15-2*FL/10,-56.5);return{q:`T ISA au <em>FL${FL}</em> ?`,a:v,tol:.5,u:'°C',signed:1,how:FL>360?`Au-dessus de FL360 : <b>−56,5 °C</b>`:`15 − 2 × ${FL/10} = <b>${fr(v)} °C</b>`}},
+    ()=>{const FL=R(5,35)*10,d=R(-4,4)*5;const Ti=15-2*FL/10;return{q:`<em>FL${FL}</em>, T réelle <em>${fr(Ti+d)} °C</em>. Écart ISA ?`,a:d,tol:0,u:'°C',signed:1,how:`ISA = ${fr(Ti)} → ${fr(Ti+d)} − (${fr(Ti)}) = <b>ISA ${sg(d)}</b>`}}]},
+{id:'v4',sec:'Vitesses',n:'Corrections de Vp (%)',rule:`Altitude : <b>+2 % par 1 000 ft</b> → FL/10 × 2.<br>Température : <b>±1 % par 5 °C</b> d'écart ISA (chaud = +).<div class="ex">FL230 → +46 %. ISA+20 → +4 %.</div>`,
+ g:[()=>{const FL=R(5,35)*10;return{q:`Correction de Vp due à l'altitude au <em>FL${FL}</em> ?`,a:FL/5,tol:0,u:'%',how:`${FL/10} × 2 = <b>+${FL/5} %</b>`}},
+    ()=>{const d=pick([-15,-10,-5,5,10,15,20]);return{q:`Correction de Vp pour <em>ISA ${sg(d)}</em> ?`,a:d/5,tol:0,u:'%',signed:1,how:`1 % par 5 °C : ${d} / 5 = <b>${sg(d/5)} %</b>`}}]},
+{id:'v5',sec:'Vitesses',n:'Calculer la Vp',rule:`Vp = Vc + altitude (FL/10 × 2 %) puis ± température (1 % / 5 °C).<div class="ex">Vc 224, FL150, ISA+10 → 224 + 30 % = 291 → +2 % ≈ 297 kt.</div>Astuce % : calcule 10 %, puis multiplie.`,
+ g:[()=>{const Vc=R(15,30)*10,FL=R(5,30)*10,d=pick([-10,-5,0,5,10,15,20]);const v=Vc*(1+FL/500)*(1+d/500);return{q:`<em>Vc ${Vc}</em>, <em>FL${FL}</em>, <em>ISA ${sg(d)}</em>. Vp ?`,a:v,tolP:3,u:'kt',how:`${Vc} + ${FL/5} % = ${fr(Vc*(1+FL/500))}, puis ${sg(d/5)} % → <b>${fr(v)} kt</b>`}}]},
+{id:'v6',sec:'Vitesses',n:'Vitesse du son',rule:`Cours : <b>a = 38,94 × √T(K)</b>. De tête : <b>a ≈ 644 + 1,2 × T(°C)</b>.<br>644 kt à 0 °C, on perd 1,2 kt par degré.<div class="ex">−40 °C → 644 − 48 = 596 kt.</div>`,
+ g:[()=>{const T=R(-56,30);const a=644+1.2*T;return{q:`Vitesse du son à <em>${T} °C</em> ?`,a,tol:3,u:'kt',how:`644 + 1,2 × (${T}) = 644 ${T<0?'−':'+'} ${fr(Math.abs(1.2*T))} = <b>${fr(a)} kt</b>`}},
+    ()=>{const FL=R(10,35)*10,d=R(-2,2)*5;const T=15-2*FL/10+d,a=644+1.2*T;return{q:`<em>FL${FL}</em>, <em>ISA ${sg(d)}</em>. Vitesse du son ?`,a,tol:4,u:'kt',how:`T = ${fr(15-2*FL/10)} ${d<0?'−':'+'} ${Math.abs(d)} = ${fr(T)} °C → 644 + 1,2 × (${fr(T)}) = <b>${fr(a)} kt</b>`}}]},
+{id:'v7',sec:'Vitesses',n:'Mach ↔ Vp',rule:`<b>M = Vp / a</b> et <b>Vp = M × a</b>.<br>× 0,9 = enlever 10 %. × 0,75 = enlever un quart.`,
+ g:[()=>{const a=R(59,66)*10,Vp=R(20,55)*10;return{q:`<em>Vp ${Vp}</em>, <em>a ${a}</em>. Mach ?`,a:Vp/a,tol:.02,dec:2,how:`${Vp} / ${a} = <b>${fr(Vp/a,2)}</b>`}},
+    ()=>{const M=pick([.5,.6,.7,.75,.8,.85,.9]),a=R(58,66)*10;return{q:`<em>M ${fr(M,2)}</em>, <em>a ${a} kt</em>. Vp ?`,a:M*a,tol:5,u:'kt',how:`${fr(M,2)} × ${a} = <b>${fr(M*a)} kt</b>`}}]},
+{id:'v8',sec:'Vitesses',n:'Évolution en montée / descente',rule:`<table><tr><th>Montée à…</th><th>Vc</th><th>Vp</th><th>Mach</th></tr><tr><td>Vc constante</td><td>=</td><td>↑</td><td>↑</td></tr><tr><td>Mach constant</td><td>↓</td><td>↓</td><td>=</td></tr><tr><td>Vp constante</td><td>↓</td><td>=</td><td>↑</td></tr></table>En descente, tout s'inverse. Au-dessus de FL360, à Mach constant, la Vp reste constante.`,
+ g:[qcm([['Montée à Vc constante : la Vp…','augmente','diminue','reste constante'],['Montée à Vc constante : le Mach…','augmente','diminue','reste constant'],
+  ['Montée à Mach constant (sous FL360) : la Vp…','diminue','augmente','reste constante'],['Montée à Mach constant : la Vc…','diminue','augmente','reste constante'],
+  ['Montée à Vp constante : la Vc…','diminue','augmente','reste constante'],['Montée à Vp constante : le Mach…','augmente','diminue','reste constant'],
+  ['Descente à Vc constante : la Vp…','diminue','augmente','reste constante'],['Descente à Mach constant (sous FL360) : la Vp…','augmente','diminue','reste constante'],
+  ['Au-dessus de FL360, à Mach constant, la Vp…','reste constante','augmente','diminue'],['Pourquoi le Mach monte à Vc constante en montée ?','Vp monte et la vitesse du son baisse','Vp baisse et la vitesse du son monte','La Vc augmente','Le vent forcit']])]},
+/* ---- VENT ---- */
+{id:'w1',sec:'Vent',n:'Facteur de base',rule:`<b>Fb = 60 / Vp</b>.<br>120 → 0,5 · 150 → 0,4 · 180 → 0,33 · 240 → 0,25 · 300 → 0,2`,
+ g:[()=>{const Vp=pick([90,100,120,150,180,200,240,300,360]);return{q:`Facteur de base pour <em>Vp ${Vp} kt</em> ?`,a:60/Vp,tol:.02,dec:2,how:`Fb = 60 / ${Vp} = <b>${fr(60/Vp,2)}</b>`}}]},
+{id:'w2',sec:'Vent',n:'Sinus et cosinus (19986532)',rule:`<table><tr><th>θ</th><td>10</td><td>20</td><td>30</td><td>40</td><td>50</td><td>60</td><td>70</td><td>80</td></tr><tr><th>cos →</th><td>1</td><td>0,9</td><td>0,9</td><td>0,8</td><td>0,6</td><td>0,5</td><td>0,3</td><td>0,2</td></tr><tr><th>sin ←</th><td>0,2</td><td>0,3</td><td>0,5</td><td>0,6</td><td>0,8</td><td>0,9</td><td>0,9</td><td>1</td></tr></table>45° : 0,7. Lue de gauche à droite = cos ; de droite à gauche = sin.`,
+ g:[()=>{const t=pick([10,20,30,40,50,60,70,80]);return{q:`<em>sin ${t}</em> ?`,a:SIN[t],tol:.05,dec:1,how:`19986532 lue de droite à gauche : sin ${t} = <b>${fr(SIN[t],1)}</b>`}},
+    ()=>{const t=pick([10,20,30,40,50,60,70,80]);return{q:`<em>cos ${t}</em> ?`,a:COS[t],tol:.05,dec:1,how:`19986532 lue de gauche à droite : cos ${t} = <b>${fr(COS[t],1)}</b>`}}]},
+{id:'w3',sec:'Vent',n:'Couper le vent en deux',rule:`<b>Sinus = Sur le côté</b> : Vt = Vw × sin θ.<br><b>Cosinus = dans l'axe</b> : Ve = Vw × cos θ (θ < 90° → de face, négatif).<br>θ = vent − route.`,
+ g:[()=>{const t=pick([20,30,40,50,60]),W=R(3,8)*5;const v=W*SIN[t];return{q:`Vent <em>${W} kt</em> à <em>${t}°</em> de la route. Vent traversier ?`,a:v,tol:2,u:'kt',how:`Côté = sinus : ${W} × ${fr(SIN[t],1)} = <b>${fr(v)} kt</b>`}},
+    ()=>{const t=pick([20,30,40,50,60]),W=R(3,8)*5;const v=W*COS[t];return{q:`Vent <em>${W} kt</em> à <em>${t}°</em> de l'avant. Composante de face ?`,a:v,tol:2,u:'kt',how:`Axe = cosinus : ${W} × ${fr(COS[t],1)} = <b>${fr(v)} kt</b>`}},
+    ()=>{const Rv=R(0,71)*5,th=pick([-1,1])*pick([20,30,40,50,60]);const w=m360(Rv+th);return{q:`Route <em>${d3(Rv)}</em>, vent du <em>${d3(w)}</em>. Angle θ (valeur) ?`,a:Math.abs(th),tol:0,u:'°',how:`θ = ${d3(w)} − ${d3(Rv)} = <b>${th>0?'+':'−'}${Math.abs(th)}°</b> → vent de ${th>0?'droite':'gauche'}`}}]},
+{id:'w4',sec:'Vent',n:'Dérive ↔ vent traversier',rule:`<b>X = Fb × Vt</b> (dérive max) et à l'envers <b>Vt = X / Fb</b>.<div class="ex">Vp 240 : Vt 20 → X = 5° ; X 6° → Vt = 24 kt.</div>`,
+ g:[()=>{const Vp=pick([120,150,180,240,300]),Vt=R(2,8)*5;const x=Vt*60/Vp;return{q:`<em>${Vt} kt</em> de travers, <em>Vp ${Vp}</em>. Dérive ?`,a:x,tol:1,u:'°',how:`X = ${fr(60/Vp,2)} × ${Vt} = <b>${fr(x,1)}°</b>`}},
+    ()=>{const Vp=pick([120,150,180,240,300]),X=R(2,10);const v=X*Vp/60;return{q:`Dérive <em>${X}°</em>, <em>Vp ${Vp}</em>. Vent traversier ?`,a:v,tol:1,u:'kt',how:`Vt = ${X} / ${fr(60/Vp,2)} = <b>${fr(v)} kt</b>`}}]},
+{id:'w5',sec:'Vent',n:'Dérive, côté du vent et cap',rule:`X = Rv − Cv : <b>+ droite</b>, <b>− gauche</b>. Le vent vient du côté <b>opposé</b> à la dérive.<br>Cap : <b>nez dans le vent</b>. Vent de gauche → Cv = Rv − X ; de droite → Rv + X.`,
+ g:[()=>{const Cv=R(0,71)*5,X=pick([-1,1])*R(2,9);const Rv=m360(Cv+X);return{q:`<em>Cap ${d3(Cv)}</em>, <em>route ${d3(Rv)}</em>. Dérive (+ droite) ?`,a:X,tol:0,u:'°',signed:1,how:`X = ${d3(Rv)} − ${d3(Cv)} = <b>${sg(X)}°</b>`}},
+    ()=>{const d=pick(['droite','gauche']);return{q:`Dérive <em>${d}</em>. Le vent vient de… ?`,ch:['gauche','droite'],a:d==='droite'?'gauche':'droite',how:`Poussé à ${d} → vent du côté <b>opposé</b>`}},
+    ()=>{const Rv=R(0,71)*5,X=R(2,9),s=pick(['gauche','droite']);const cv=m360(s==='gauche'?Rv-X:Rv+X);return{q:`Route <em>${d3(Rv)}</em>, vent de <em>${s}</em>, dérive <em>${X}°</em>. Cap à afficher ?`,a:cv,tol:0,u:'°',dir:1,how:`Nez dans le vent : ${d3(Rv)} ${s==='gauche'?'−':'+'} ${X} = <b>${d3(cv)}°</b>`}}]},
+{id:'w6',sec:'Vent',n:'Vent effectif et vitesse sol',rule:`<b>Ve = Vs − Vp</b> (négatif = face). <b>Vs = Vp + Ve</b>.`,
+ g:[()=>{const Vp=R(10,40)*10,Ve=pick([-40,-30,-25,-20,-15,-10,10,15,20,30]);return{q:`<em>Vp ${Vp}</em>, <em>Vs ${Vp+Ve}</em>. Vent effectif (− face) ?`,a:Ve,tol:0,u:'kt',signed:1,how:`${Vp+Ve} − ${Vp} = <b>${sg(Ve)} kt</b>`}},
+    ()=>{const Vp=R(10,40)*10,W=pick([-40,-30,-20,-10,10,20,30]);return{q:`<em>Vp ${Vp}</em>, vent effectif <em>${Math.abs(W)} kt ${W<0?'de face':'arrière'}</em>. Vs ?`,a:Vp+W,tol:0,u:'kt',how:`${Vp} ${W<0?'−':'+'} ${Math.abs(W)} = <b>${Vp+W} kt</b>`}}]},
+{id:'w7',sec:'Vent',n:'Angle du vent (travers / face)',rule:`Petit ÷ gros : un quart → 15° · un tiers → 20° · moitié → 25° · deux tiers → 35° · autant → 45°.<br>Gros = face → angle tel quel. Gros = travers → 90 − angle.`,
+ g:[()=>{const big=R(4,8)*5,sm=R(1,big/5)*5,tr=Math.random()<.5;const a0=angOf(sm/big),ex=Math.atan2(sm,big)*180/Math.PI,ans=tr?90-ex:ex;
+   return{q:`<em>${tr?big:sm} kt</em> de travers, <em>${tr?sm:big} kt</em> de face. Angle vent / route ?`,a:ans,tol:6,u:'°',how:`${sm}/${big} → ≈ ${a0}°${tr?` ; gros = travers → 90 − ${a0} = <b>${90-a0}°</b>`:` ; gros = face → <b>${a0}°</b>`}`}}]},
+{id:'w8',sec:'Vent',n:'Force du vent',rule:`<b>Gros morceau + ⅓ du petit.</b> Ou Vw = Vt / sin θ.<br>Vérifie : plus grand que le plus gros morceau.`,
+ g:[()=>{const a=R(2,8)*5,b=R(1,6)*5;const big=Math.max(a,b),sm=Math.min(a,b),ex=Math.hypot(a,b);return{q:`<em>${a} kt</em> de travers, <em>${b} kt</em> de face. Force ?`,a:ex,tol:3,u:'kt',how:`${big} + ${fr(sm/3)} ≈ <b>${fr(big+sm/3)} kt</b> (exact ${fr(ex)})`}}]},
+{id:'w9',sec:'Vent',n:'Direction du vent (et 360)',rule:`Vent de <b>gauche → route − angle</b>, de <b>droite → route + angle</b>.<br>Au-dessus de 360 : − 360. Sous 0 : + 360.`,
+ g:[()=>{const Rv=R(0,71)*5,ang=pick([10,20,25,30,40,45,50,60]),s=pick(['droite','gauche']);const d=m360(Rv+(s==='droite'?ang:-ang));return{q:`Route <em>${d3(Rv)}</em>, vent de <em>${s}</em> à <em>${ang}°</em>. Direction du vent ?`,a:d,tol:0,u:'°',dir:1,how:`${d3(Rv)} ${s==='droite'?'+':'−'} ${ang} = <b>${d3(d)}°</b>`}},
+    ()=>{const Rv=pick([340,345,350,355,0,5,10,15,20]),ang=pick([20,30,40,50]),s=Rv>=340?'droite':'gauche';const d=m360(Rv+(s==='droite'?ang:-ang));return{q:`Route <em>${d3(Rv)}</em>, vent de <em>${s}</em> à <em>${ang}°</em>. Direction du vent ?`,a:d,tol:0,u:'°',dir:1,how:`${d3(Rv)} ${s==='droite'?'+':'−'} ${ang} = ${Rv+(s==='droite'?ang:-ang)} → <b>${d3(d)}°</b> (on repasse par 360)`}}]},
+/* ---- MONTÉE / DESCENTE ---- */
+{id:'d1',sec:'Montée et descente',n:'Distance du TOD',rule:`1° ≈ <b>100 ft par NM</b>. À 3° : <b>D = ΔFL / 3</b>.<br>Général : D = Δh / (pente × 100).`,
+ g:[()=>{const F1=R(18,40)*10,F2=R(3,12)*10;const d=(F1-F2)/3;return{q:`Descente 3° de <em>FL${F1}</em> à <em>FL${F2}</em>. Distance du TOD ?`,a:d,tol:2,u:'NM',how:`${F1-F2} / 3 = <b>${fr(d)} NM</b>`}},
+    ()=>{const p=pick([2,2.5,4,5]),dh=R(3,15)*1000;const d=dh/(p*100);return{q:`Perdre <em>${dh} ft</em> sur une pente de <em>${fr(p,1)}°</em>. Distance ?`,a:d,tol:2,u:'NM',how:`${dh} / (${fr(p,1)} × 100) = <b>${fr(d)} NM</b>`}}]},
+{id:'d2',sec:'Montée et descente',n:'Vitesse verticale',rule:`À 3° : <b>Vz = Vs × 5</b>. Général : <b>Vz = pente × Vs / 0,6</b>.<br>Toujours la <b>Vs</b>.`,
+ g:[()=>{const Vs=R(20,45)*10;return{q:`Pente 3°, <em>Vs ${Vs} kt</em>. Vz ?`,a:Vs*5,tol:30,u:'ft/min',how:`${Vs} × 5 = <b>${Vs*5} ft/min</b>`}},
+    ()=>{const Vp=R(20,45)*10,W=pick([-40,-30,-20,20,30]);return{q:`<em>Vp ${Vp}</em>, vent <em>${Math.abs(W)} kt ${W<0?'de face':'arrière'}</em>, 3°. Vz ?`,a:(Vp+W)*5,tol:30,u:'ft/min',how:`Vs = ${Vp+W} → × 5 = <b>${(Vp+W)*5} ft/min</b>`}},
+    ()=>{const p=pick([2,2.5,4,5]),Vs=pick([120,180,240,300]);const v=p*Vs/0.6;return{q:`Pente <em>${fr(p,1)}°</em>, <em>Vs ${Vs} kt</em>. Vz ?`,a:v,tol:40,u:'ft/min',how:`${fr(p,1)} × ${Vs} / 0,6 = <b>${fr(v)} ft/min</b>`}}]},
+{id:'d3',sec:'Montée et descente',n:'Calculer une pente',rule:`<b>pente (°) = 0,6 × Vz / Vs</b>. 3° ≈ 5 %.`,
+ g:[()=>{const p=pick([2,2.5,3,4,5,6]),Vs=pick([120,150,180,240,300]);const Vz=Math.round(p*Vs/0.6/50)*50;const pp=0.6*Vz/Vs;return{q:`<em>Vz ${Vz} ft/min</em>, <em>Vs ${Vs} kt</em>. Pente ?`,a:pp,tol:.3,dec:1,u:'°',how:`0,6 × ${Vz} / ${Vs} = <b>${fr(pp,1)}°</b>`}}]},
+{id:'d4',sec:'Montée et descente',n:'Durée et temps de trajet',rule:`Durée = <b>Δh / Vz</b>, ou <b>D / (Vs/60)</b>.<br>NM/min = Vs / 60.`,
+ g:[()=>{const dF=R(9,30)*10,Vz=R(8,25)*100;const t=dF*100/Vz;return{q:`Perdre <em>${dF*100} ft</em> à <em>${Vz} ft/min</em>. Durée ?`,a:t,tol:.6,dec:1,u:'min',how:`${dF*100} / ${Vz} = <b>${fr(t,1)} min</b>`}},
+    ()=>{const D=R(4,20)*5,Vs=pick([120,180,240,300,360,420]);const t=D/(Vs/60);return{q:`<em>${D} NM</em> à <em>Vs ${Vs} kt</em>. Temps ?`,a:t,tol:.5,dec:1,u:'min',how:`${fr(Vs/60)} NM/min → ${D} / ${fr(Vs/60)} = <b>${fr(t,1)} min</b>`}},
+    ()=>{const Vs=R(12,50)*10;return{q:`<em>Vs ${Vs} kt</em>. NM par minute ?`,a:Vs/60,tol:.1,dec:1,u:'NM/min',how:`${Vs} / 60 = <b>${fr(Vs/60,2)}</b>`}}]},
+{id:'d5',sec:'Montée et descente',n:'Niveau à une fraction',rule:`FL = départ − fraction × <b>ΔFL</b>. Jamais la fraction du FL de départ.`,
+ g:[()=>{const F1=R(20,40)*10,F2=R(3,12)*10,f=pick([[1,2],[1,3],[2,3],[1,4],[3,4]]);const x=F1-(F1-F2)*f[0]/f[1];return{q:`<em>FL${F1}</em> → <em>FL${F2}</em>. Niveau après <em>${f[0]}/${f[1]}</em> de la descente ?`,a:x,tol:4,u:'FL',how:`${f[0]}/${f[1]} × ${F1-F2} = ${fr((F1-F2)*f[0]/f[1])} → <b>FL${fr(x)}</b>`}}]},
+{id:'d6',sec:'Montée et descente',n:'Valeurs moyennes TOC / TOD',rule:`Vitesse moyenne de <b>montée</b> : calculée aux <b>2/3</b> de la montée. De <b>descente</b> : à <b>la moitié</b>.<div class="ex">Montée sol → FL300 : Vp au FL200.</div>(Formulation à vérifier avec ton cours.)`,
+ g:[()=>{const F=R(12,40)*10;return{q:`Montée du sol au <em>FL${F}</em>. À quel niveau calculer la Vp moyenne ?`,a:F*2/3,tol:5,u:'FL',how:`2/3 × ${F} = <b>FL${fr(F*2/3)}</b>`}},
+    ()=>{const F1=R(20,40)*10,F2=R(0,10)*10;const m=(F1+F2)/2;return{q:`Descente du <em>FL${F1}</em> au <em>FL${F2}</em>. À quel niveau calculer la Vp moyenne ?`,a:m,tol:5,u:'FL',how:`Moitié : (${F1} + ${F2}) / 2 = <b>FL${fr(m)}</b>`}}]},
+];
+const SECS=['Vitesses','Vent','Montée et descente'];
+
+/* ============ ÉTAT (répétition espacée) ============ */
+const DAY=864e5,INT=[0,1,2,4,8,15];
+let S={};try{S=JSON.parse(localStorage.getItem('parcours_nav'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('parcours_nav',JSON.stringify(S))}catch(e){}};
+const st=id=>S[id]||(S[id]={box:0,due:0,ok:0,ko:0});
+const isDue=id=>{const s=st(id);return s.box>0&&s.due<=Date.now()};
+const fresh=()=>SK.filter(k=>st(k.id).box===0);
+
+/* ============ SÉANCE ============ */
+let ses=null,cur=null,buf='',neg=false,done=false;
+const $=id=>document.getElementById(id);
+const app=$('app');
+function gauge(b){return `<span class="gauge">${[1,2,3,4,5].map(i=>`<i class="${i<=b?(b>=4?'f':'h'):''}"></i>`).join('')}</span>`}
+function home(){
+ ses=null;const due=SK.filter(k=>isDue(k.id)),nw=fresh(),mast=SK.filter(k=>st(k.id).box>=4).length;
+ app.innerHTML=`<h1>Parcours NAV</h1><div class="mut">Chaque notion de la fiche, avec sa leçon et des exos à l'infini. Ce que tu rates revient vite ; ce que tu maîtrises revient plus tard.</div>
+ <div class="hero"><div class="row"><div class="big">${mast}/${SK.length}</div><div class="mut">compétences maîtrisées<br>${due.length} à revoir aujourd'hui · ${nw.length} pas encore vues</div></div>
+ <button class="btn" data-go="day">${due.length||nw.length?'Séance du jour (≈ 5 min)':'Séance bonus'}</button></div>
+ ${SECS.map(sec=>`<h2>${sec}</h2>${SK.filter(k=>k.sec===sec).map(k=>{const s=st(k.id);return `<button class="sk" data-sk="${k.id}"><span class="n">${k.n}</span>${isDue(k.id)?'<span class="due">À REVOIR</span>':s.box===0?'<span class="due" style="color:var(--b)">NOUVEAU</span>':''}${gauge(s.box)}</button>`}).join('')}`).join('')}
+ <p class="mut" style="margin-top:16px">Touche une compétence pour t'entraîner dessus sans limite. La jauge monte quand tu réussis une séance sur cette notion, et redescend si tu la rates.</p>`;
+}
+function plan(){
+ /* révisions dues d'abord (les plus fragiles), puis 2 nouvelles notions dans l'ordre */
+ let list=SK.filter(k=>isDue(k.id)).sort((a,b)=>st(a.id).box-st(b.id).box).slice(0,4);
+ const nw=fresh().slice(0,list.length>=3?1:(list.length?2:3));list=list.concat(nw);
+ if(!list.length)list=shuffle(SK).sort((a,b)=>st(a.id).box-st(b.id).box).slice(0,4);
+ const q=[];list.forEach(k=>{const n=st(k.id).box===0?3:2;for(let i=0;i<n;i++)q.push(k)});
+ /* nouvelle notion : leçon avant ses questions, garder ses questions groupées */
+ return{items:q,skills:list.map(k=>k.id),res:{},retry:{},i:0,lessonShown:{},free:false};
+}
+function startDay(){ses=plan();next()}
+function startFree(id){ses={items:[],skills:[id],res:{},retry:{},i:0,lessonShown:{},free:true,fk:id};next()}
+function next(){
+ if(!ses.free&&ses.i>=ses.items.length)return endSes();
+ const k=ses.free?SK.find(x=>x.id===ses.fk):ses.items[ses.i];
+ if(!ses.lessonShown[k.id]&&(st(k.id).box===0||ses.free)){ses.lessonShown[k.id]=1;return lesson(k)}
+ cur={k,...pick(k.g)()};buf='';neg=false;done=false;
+ const tot=ses.free?0:ses.items.length;
+ app.innerHTML=`<div class="top"><button data-go="home">✕</button>${ses.free?`<span class="mut" style="flex:1">Entraînement libre</span>`:`<div class="bar"><i style="width:${ses.i/tot*100}%"></i></div><span class="mut">${ses.i+1}/${tot}</span>`}</div>
+ <div class="q"><div class="tag">${k.sec.toUpperCase()} · ${k.n}</div><div class="qt">${cur.q}</div>
+ ${cur.ch?'':`<div class="ans" id="ans"><span class="v" id="v">&nbsp;</span><span class="u">${cur.u||''}</span></div>`}<div class="fb" id="fb"></div></div>
+ ${cur.ch?`<div class="ch" id="chs">${cur.ch.map(c=>`<button data-ch="${c.replace(/"/g,'&quot;')}">${c}</button>`).join('')}</div>`:
+ `<div class="pad">${['7','8','9','⌫','4','5','6','±','1','2','3',',','0'].map(x=>`<button data-k="${x}" class="${'⌫±,'.includes(x)?'sm':''}">${x}</button>`).join('')}<button class="ok" data-k="ok" style="grid-column:span 3">Valider</button></div>`}`;
+}
+function lesson(k){
+ app.innerHTML=`<div class="top"><button data-go="home">✕</button><span class="mut" style="flex:1">${ses.free?'Entraînement libre':'Nouvelle notion'}</span></div>
+ <div class="tag" style="margin-top:16px">${k.sec.toUpperCase()}</div><h1 style="font-size:26px;margin-top:4px">${k.n}</h1><div class="lesson">${k.rule}</div>
+ <div style="flex:1"></div><button class="btn" data-go="next">J'ai compris, aux exos →</button>`;
+}
+function grade(x){
+ if(cur.ch)return x===cur.a;
+ if(cur.dir)return Math.abs(((x-cur.a)%360+540)%360-180)<=cur.tol;
+ const tol=cur.tolP?Math.abs(cur.a)*cur.tolP/100:cur.tol;
+ return Math.abs(x-cur.a)<=tol+1e-9||(!cur.signed&&Math.abs(Math.abs(x)-cur.a)<=tol+1e-9);
+}
+function submit(x){
+ if(done)return;done=true;const ok=grade(x),id=cur.k.id;
+ const r=ses.res[id]||(ses.res[id]={ok:0,n:0});r.n++;if(ok)r.ok++;
+ const s=st(id);ok?s.ok++:s.ko++;save();
+ if(!ok&&!ses.free&&!ses.retry[id]){ses.retry[id]=1;ses.items.push(cur.k)} /* une question de rattrapage en fin de séance */
+ const a=$('ans');if(a)a.classList.add(ok?'ok':'ko');
+ if(cur.ch)document.querySelectorAll('#chs button').forEach(b=>{if(b.dataset.ch===cur.a)b.classList.add('good');else if(b.dataset.ch===x)b.classList.add('bad')});
+ const sol=cur.ch?cur.a:(cur.dir?d3(cur.a)+'°':fr(cur.a,cur.dec||0)+(cur.u?' '+cur.u:''));
+ $('fb').innerHTML=`<div class="h" style="color:var(--${ok?'ok':'ko'})">${ok?'✓ Juste':'✗ Réponse : '+sol}</div><div class="c">${cur.how}</div>${ok?'':`<button class="rl" data-rule="1">Revoir la règle</button>`}<div id="rul"></div>`;
+ const okb=document.querySelector('[data-k="ok"]');
+ if(okb)okb.textContent='Suivant →';else $('chs').insertAdjacentHTML('afterend',`<button class="btn" data-go="adv">Suivant →</button>`);
+}
+function advance(){ses.i++;next()}
+function endSes(){
+ const rows=ses.skills.map(id=>{const k=SK.find(x=>x.id===id),r=ses.res[id]||{ok:0,n:0},s=st(id),old=s.box;
+   const good=r.n&&r.ok/r.n>=0.66;s.box=good?Math.min(5,s.box+1):Math.max(1,s.box-1);s.due=good?Date.now()+INT[s.box]*DAY:Date.now();
+   return `<div><span style="flex:1">${k.n}<br><span class="mut">${r.ok}/${r.n} juste${r.ok>1?'s':''}</span></span>${gauge(s.box)}<span style="color:var(--${s.box>old?'ok':s.box<old?'ko':'mut'});font-weight:800">${s.box>old?'↑':s.box<old?'↓':'='}</span></div>`});
+ save();const tot=Object.values(ses.res).reduce((a,r)=>a+r.ok,0),n=Object.values(ses.res).reduce((a,r)=>a+r.n,0);
+ app.innerHTML=`<h1>Séance terminée</h1><div class="hero"><div class="big">${tot}/${n}</div><div class="mut">bonnes réponses</div></div><div class="sum">${rows.join('')}</div>
+ <p class="mut">Une notion réussie revient dans quelques jours ; une notion ratée revient dès la prochaine séance.</p>
+ <button class="btn" data-go="day">Encore une séance</button><button class="btn sec" data-go="home">Retour à la carte</button>`;
+}
+function show(){const v=$('v');if(v)v.textContent=(neg?'−':'')+(buf||' ')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const g=b.dataset.go;
+ if(g==='home')return home();if(g==='day')return startDay();if(g==='next')return next();if(g==='adv')return advance();
+ if(b.dataset.sk)return startFree(b.dataset.sk);
+ if(b.dataset.rule){$('rul').innerHTML=`<div class="lesson">${cur.k.rule}</div>`;b.remove();return}
+ if(b.dataset.ch){if(!done)submit(b.dataset.ch);return}
+ const k=b.dataset.k;if(!k)return;
+ if(k==='ok'){if(done)return advance();if(!buf)return;submit((neg?-1:1)*Number(buf.replace(',','.')));return}
+ if(done)return;
+ if(k==='⌫')buf=buf.slice(0,-1);else if(k==='±')neg=!neg;else if(k===','){if(!buf.includes(','))buf=(buf||'0')+','}else if(buf.length<7)buf+=k;
+ show();
+});
+document.addEventListener('keydown',e=>{if(!cur||!ses)return;if(/^[0-9]$/.test(e.key))document.querySelector(`[data-k="${e.key}"]`)?.click();else if(e.key==='Backspace')document.querySelector('[data-k="⌫"]')?.click();else if(e.key===','||e.key==='.')document.querySelector('[data-k=","]')?.click();else if(e.key==='-')document.querySelector('[data-k="±"]')?.click();else if(e.key==='Enter')(document.querySelector('[data-k="ok"]')||document.querySelector('[data-go="adv"],[data-go="next"]'))?.click()});
+home();
+}
+</script>
+</body>
+</html>
