@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Flashcards RT anglais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rapide, une carte à la fois, comme un carnet de bord de poche
+   IDEA: des cartes de phraséologie qu'on retourne, comme des fiches plastifiées de cockpit
+   PICTURE: la carte au centre, grande, qui se retourne
+   COLOUR and TYPE: fond nuit, carte claire, bleu tour, jaune piège ; Archivo large
+   LAYOUT: accueil = paquets + séance ; séance = carte + 3 boutons de note */
+:root{color-scheme:dark;--bg:#0b0f17;--panel:#141b28;--line:#273247;--ink:#eef2f8;--mut:#8b97ab;--y:#ffd23f;--ok:#3ddc84;--ko:#ff5c72;--b:#5b8cff;--o:#ffa24c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:600px;margin:0 auto;padding:14px 14px max(16px,env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+h1{font-size:30px;line-height:1.05;margin:2px 0 4px;font-weight:800;font-stretch:115%}
+.mut{color:var(--mut);font-size:14px}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.big{font-size:42px;font-weight:800;font-stretch:115%;color:var(--y);line-height:1}
+.btn{border:none;border-radius:14px;background:var(--y);color:#111;font:800 18px Archivo,sans-serif;min-height:56px;padding:0 18px;width:100%;margin-top:10px;cursor:pointer}
+.btn.sec{background:var(--panel);color:var(--ink);font-weight:700;font-size:16px;border:1px solid var(--line)}
+.seg{display:flex;gap:6px;margin-top:10px}
+.seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
+.seg button.on{background:var(--b);border-color:var(--b)}
+.deck{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel);margin:6px 0;border:1px solid var(--line);width:100%;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.deck .n{flex:1;font-weight:600}
+.deck.off{opacity:.45}
+.pb{width:90px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--ok)}
+.top{display:flex;align-items:center;gap:10px}
+.top button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px;font:600 14px Archivo,sans-serif}
+.bar{flex:1;height:6px;background:var(--panel);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--y)}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;padding:16px 0}
+.card{background:#f4f6fb;color:#0d1320;border-radius:20px;padding:26px 22px;min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 18px 40px -20px #000}
+.card .cat{font-size:12px;font-weight:800;color:#1f4fd1;letter-spacing:.03em}
+.card .front{font-size:clamp(22px,6vw,30px);font-weight:700;line-height:1.25}
+.card .back{font-size:clamp(20px,5.4vw,26px);font-weight:800;color:#0a5c2d;line-height:1.3;border-top:2px solid #d6dbe6;padding-top:12px}
+.card .note{font-size:15px;color:#5a4300;background:#fff1c2;border-radius:10px;padding:8px 10px}
+.card .tap{font-size:14px;color:#6b7690;margin-top:auto}
+.say{align-self:flex-start;border:none;border-radius:999px;background:#1f4fd1;color:#fff;font:700 14px Archivo,sans-serif;padding:8px 14px;cursor:pointer}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rate button{border:none;border-radius:14px;min-height:62px;font:800 16px Archivo,sans-serif;cursor:pointer;color:#111}
+.r0{background:var(--ko)}.r1{background:var(--o)}.r2{background:var(--ok)}
+.rate small{display:block;font-weight:600;font-size:12px;opacity:.75}
+.sum div{padding:8px 0;border-bottom:1px solid var(--line)}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+/* [paquet, français, anglais, note] */
+const D={
+alpha:'Alphabet et chiffres',std:'Mots standards',sol:'Sol et piste',vol:'En vol',urg:'Urgences',met:'Météo et ATIS',avion:'Avion et pannes',rap:'Rapport d\'incident',piege:'Pièges du contrôle'};
+const C=[
+...'Alpha Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu'.split(' ').map(w=>['alpha','Lettre '+w[0],w]),
+['alpha','Chiffre 3','Tree','Prononciation OACI'],['alpha','Chiffre 5','Fife','Prononciation OACI'],['alpha','Chiffre 9','Niner','Pour ne pas confondre avec « nein »'],
+['alpha','Virgule dans une fréquence (119.6)','Decimal','One one niner decimal six'],['alpha','2 500 ft','Two thousand five hundred feet','Altitudes rondes : en milliers et centaines'],
+['alpha','FL120','Flight level one two zero','Chiffre par chiffre'],['alpha','QNH 1009','QNH one zero zero niner'],['alpha','Cap 360','Heading three six zero'],
+['alpha','Indicatif F-GABC abrégé','Fox Bravo Charlie','Première lettre + deux dernières, seulement après le contrôleur'],
+['std','Accusez réception','Acknowledge'],['std','Oui','Affirm','Jamais « yes »'],['std','Non','Negative'],['std','Reçu','Roger','Ne remplace jamais un collationnement'],
+['std','Compris, je vais exécuter','Wilco'],['std','Répétez','Say again'],['std','Je répète','I say again','Jamais « I repeat »'],['std','Je corrige','Correction'],
+['std','Ignorez le dernier message','Disregard'],['std','Attendez, je vous rappelle','Standby'],['std','Je ne peux pas exécuter','Unable'],['std','Confirmez','Confirm'],
+['std','Collationnez','Read back'],['std','Rappelez (ex. en vent arrière)','Report'],['std','Je demande','Request'],['std','Appelez une fréquence','Contact'],
+['std','Écoutez une fréquence (sans appeler)','Monitor'],['std','Séparation dans un message','Break'],['std','Comment me recevez-vous ?','How do you read?','Réponse : readability 1 à 5'],
+['std','Approuvé','Approved'],['std','Vérifiez','Check'],['std','Allez-y, je vous écoute','Pass your message'],['std','Dites deux fois chaque mot','Words twice'],
+['sol','Demande de roulage','Request taxi'],['sol','Point d\'attente','Holding point'],['sol','Roulez jusqu\'au point d\'attente piste 31','Taxi to holding point runway 31'],
+['sol','Maintenez avant la piste 31','Hold short of runway 31'],['sol','Traversez la piste 31, rappelez piste dégagée','Cross runway 31, report vacated'],
+['sol','Je ne connais pas l\'aéroport','I am not familiar with the airport'],['sol','Guidage au roulage pas à pas','Progressive taxi'],
+['sol','Suivez le véhicule « Follow me »','Follow the follow-me car'],['sol','Remontée de piste','Backtrack'],['sol','Prêt au départ','Ready for departure','Jamais « ready for take-off »'],
+['sol','Alignez-vous et attendez','Line up and wait'],['sol','Autorisé au décollage','Cleared for take-off'],
+['sol','Clairance conditionnelle (derrière l\'A320)','Behind the landing A320, line up and wait runway 31, behind','La condition est dite 2 fois'],
+['sol','Maintenez la position, annulez le décollage','Hold position, cancel take-off, I say again, cancel take-off','Avion encore arrêté'],
+['sol','Arrêtez-vous immédiatement','Stop immediately, I say again, stop immediately','Avion qui roule déjà'],['sol','Je m\'arrête','Stopping'],
+['sol','Dégagez à gauche par Bravo','Vacate left via Bravo'],['sol','Poste de stationnement','Stand'],['sol','Voie de circulation','Taxiway'],['sol','Piste en service','Runway in use'],
+['vol','Montez au niveau 120','Climb flight level 120'],['vol','Descendez à 3 000 ft, QNH 1011','Descend altitude 3000 feet, QNH 1011'],['vol','Rappelez en passant le niveau 80','Report passing flight level 80'],
+['vol','Tournez à gauche cap 270','Turn left heading 270'],['vol','Directement vers Sierra','Proceed direct to Sierra'],['vol','Affichez 4521 au transpondeur','Squawk 4521'],
+['vol','Contactez Marseille Approche sur 120.2','Contact Marseille Approach 120.2'],['vol','Autorisé approche ILS piste 30 droite','Cleared ILS approach runway 30 Right'],
+['vol','Rappelez vent arrière main gauche','Report left-hand downwind'],['vol','Étape de base','Base leg'],['vol','Finale','Final'],['vol','Autorisé à atterrir','Cleared to land'],
+['vol','Remettez les gaz (ATC)','Go around, I say again, go around'],['vol','Je remets les gaz (pilote)','Going around'],['vol','Autorisé touché-décollé','Cleared touch and go'],
+['vol','Attente à Sierra, circuit main gauche','Hold at Sierra, left-hand pattern'],['vol','Trafic en vue','Traffic in sight'],['vol','Pas de contact visuel','Negative contact'],
+['vol','Trafic à 2 heures, 5 nautiques, sens opposé','Traffic two o\'clock, five miles, opposite direction'],['vol','Niveau de transition','Transition level'],
+['vol','Quittez la zone de contrôle par Sierra','Leave the control zone via Sierra'],['vol','Maintenez 2 000 ft ou en dessous','Altitude 2000 feet or below'],
+['urg','Détresse (×3)','MAYDAY MAYDAY MAYDAY','Danger grave et imminent'],['urg','Urgence (×3)','PAN PAN, PAN PAN, PAN PAN','Pas de danger immédiat'],
+['urg','Ordre du message de détresse','Station, callsign, type, nature, intentions, position, level, heading, POB'],['urg','Personnes à bord','Persons on board (POB)'],
+['urg','Autonomie (carburant)','Endurance'],['urg','Panne moteur','Engine failure'],['urg','Feu moteur','Engine fire'],['urg','Fumée dans le poste','Smoke in the cockpit'],
+['urg','Atterrissage forcé en campagne','Forced landing in a field'],['urg','Amerrissage','Ditching'],['urg','Se dérouter vers','Divert to'],['urg','Déroutement','Diversion'],
+['urg','Services de secours','Emergency services','Jamais « safety services »'],['urg','Ambulance à l\'arrivée','Ambulance on arrival'],['urg','Assistance médicale','Medical assistance'],
+['urg','Passager inconscient','The passenger is unconscious'],['urg','Douleur thoracique','Chest pain'],['urg','Atterrissage prioritaire','Priority landing'],
+['urg','Code transpondeur détresse','7700'],['urg','Code transpondeur panne radio','7600'],['urg','Code transpondeur intervention illicite','7500'],
+['urg','Annulez la détresse','Cancel MAYDAY'],['urg','Toutes les stations, cessez d\'émettre','All stations, stop transmitting, MAYDAY'],['urg','Émission à l\'aveugle (panne radio)','Transmitting blind'],
+['urg','Impact d\'oiseau','Bird strike'],['urg','Panne hydraulique','Hydraulic failure'],['urg','Fuite de carburant','Fuel leak'],['urg','Carburant minimum','Minimum fuel'],
+['met','Vent 320°, 15 kt, rafales 25 kt','Wind 320 degrees, 15 knots, gusting 25 knots'],['met','Vent variable entre 020 et 080','Variable between 020 and 080 degrees'],
+['met','Visibilité 10 km ou plus','Visibility 10 kilometres or more'],['met','Peu de nuages (1-2/8)','Few'],['met','Épars (3-4/8)','Scattered'],['met','Fragmenté (5-7/8)','Broken'],
+['met','Couvert (8/8)','Overcast'],['met','Plafond','Ceiling'],['met','Point de rosée','Dew point'],['met','Cisaillement de vent','Windshear','Jamais de s'],
+['met','Turbulence modérée','Moderate turbulence','Jamais de s'],['met','Givrage léger','Light icing'],['met','Orage','Thunderstorm'],['met','Averses','Showers'],
+['met','Brume','Mist'],['met','Brouillard','Fog'],['met','Brume sèche','Haze'],['met','Cumulonimbus','CB (cumulonimbus)'],['met','Piste contaminée','Contaminated runway'],
+['met','Freinage médiocre','Braking action poor'],['met','Activité aviaire','Bird activity'],['met','Travaux en cours','Work in progress'],['met','Fermé pour travaux','Closed due to construction'],
+['met','Accusez réception de l\'information Kilo au premier contact','Acknowledge information Kilo on first contact'],
+['avion','Train d\'atterrissage','Landing gear'],['avion','Train sorti / rentré','Gear down / gear up'],['avion','Volets','Flaps'],['avion','Becs','Slats'],['avion','Ailerons','Ailerons'],
+['avion','Gouverne de profondeur','Elevator'],['avion','Gouverne de direction','Rudder'],['avion','Pare-brise','Windscreen (windshield)'],['avion','Pare-brise fissuré','Cracked windscreen'],
+['avion','Réservoir','Fuel tank'],['avion','Déséquilibre carburant','Fuel imbalance'],['avion','Hélice','Propeller'],['avion','Asymétrique','Asymmetric','Jamais « dissymetric »'],
+['avion','Couper le moteur (piston)','Shut down the engine'],['avion','Mettre l\'hélice en drapeau (turbopropulseur)','Feather the propeller'],['avion','Surchauffe','Overheat'],
+['avion','Éclatement de pneu','Tyre burst'],['avion','Freins','Brakes'],['avion','Pressurisation cabine','Cabin pressure'],['avion','Masques à oxygène','Oxygen masks'],
+['avion','Alternateur / génératrice','Alternator / generator'],['avion','Batterie','Battery'],['avion','Moteur qui tourne mal','Rough running engine'],['avion','Vibrations','Vibrations'],
+['avion','Bagages','Luggage','Indénombrable : jamais de s'],['avion','Équipage','Crew'],
+['rap','Je volais','I was flying'],['rap','Nous avons décollé','We took off'],['rap','En montée vers 4 000 ft','Climbing to 4000 feet'],['rap','En croisière','Cruising'],
+['rap','En descente','Descending'],['rap','En approche','On approach'],['rap','Un oiseau a percuté le pare-brise','A bird struck the windscreen'],['rap','J\'ai remarqué','I noticed'],
+['rap','J\'ai déclaré PAN PAN','I declared PAN PAN'],['rap','J\'ai demandé à retourner à Salon','I requested to return to Salon'],['rap','Le contrôleur m\'a donné la priorité','ATC gave me priority'],
+['rap','Nous avons atterri sans problème','We landed safely'],['rap','Personne n\'a été blessé','Nobody was injured'],['rap','L\'avion a été endommagé','The aircraft was damaged'],
+['rap','L\'avion est en inspection','The aircraft is being inspected'],['rap','Par conséquent','As a result'],['rap','Ensuite','Then'],['rap','Un véhicule est entré sur la piste','A vehicle entered the runway'],
+['rap','Incursion sur piste','Runway incursion'],['rap','J\'ai freiné et je me suis arrêté','I braked and stopped'],['rap','J\'ai signalé l\'incident','I reported the incident'],
+['piege','« I repeat »','I say again'],['piege','« Yes »','Affirm'],['piege','« Turbulences »','Turbulence','Indénombrable'],['piege','« Windshears »','Windshear'],
+['piege','« Luggages »','Luggage'],['piege','« Informations »','Information'],['piege','« Dissymetric »','Asymmetric'],['piege','« Safety services »','Emergency services'],
+['piege','« We a passenger sick »','We have a sick passenger','Verbe oublié'],['piege','« Ready for take-off »','Ready for departure','« Take-off » seulement dans la clairance'],
+['piege','« Cancel take-off » quand l\'avion roule','Stop immediately'],['piege','« Roger » seul après une clairance','Full read-back + callsign'],
+['piege','Rapport d\'incident au présent','Past tense: was, were, landed, declared'],['piege','« Feather » sur un moteur à piston','Shut down'],
+];
+const CARDS=C.map(([d,fr,en,note],i)=>({id:d+i,d,fr,en,note}));
+const RANK={};{const cnt={};CARDS.forEach(c=>{cnt[c.d]=(cnt[c.d]||0)+1;RANK[c.id]=cnt[c.d]})}
+
+/* ===== état ===== */
+const DAY=864e5,INT=[0,1,3,7,14,30];
+let S={};try{S=JSON.parse(localStorage.getItem('flash_rt'))||{}}catch(e){}
+S.cards=S.cards||{};S.off=S.off||{};S.dir=S.dir||'fr';
+const save=()=>{try{localStorage.setItem('flash_rt',JSON.stringify(S))}catch(e){}};
+const st=id=>S.cards[id];
+const active=()=>CARDS.filter(c=>!S.off[c.d]);
+const dueCards=()=>active().filter(c=>st(c.id)&&st(c.id).due<=Date.now());
+const newCards=()=>active().filter(c=>!st(c.id)).sort((a,b)=>RANK[a.id]-RANK[b.id]);
+const $=id=>document.getElementById(id);const app=$('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let voice=null;const lv=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}};
+try{lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\bQNH\b/g,'Q N H').replace(/\bILS\b/g,'I L S').replace(/\bPOB\b/g,'P O B').replace(/\bATC\b/g,'A T C').replace(/\bCB\b/g,'C B'));if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
+function home(){
+ const due=dueCards().length,nw=newCards().length,known=CARDS.filter(c=>st(c.id)&&st(c.id).box>=3).length;
+ app.innerHTML=`<h1>Flashcards RT</h1><div class="mut">${CARDS.length} cartes de phraséologie OACI et de vocabulaire pour ton contrôle d'anglais. Retourne la carte, écoute, puis note-toi honnêtement.</div>
+ <div class="hero"><div style="display:flex;gap:14px;align-items:center"><div class="big">${known}</div><div class="mut">cartes bien sues<br>${due} à revoir · ${nw} nouvelles</div></div>
+ <button class="btn" data-go="ses">${due?`Réviser (${Math.min(due,30)} + ${Math.min(nw,10)} nouvelles)`:`Apprendre ${Math.min(nw,15)} nouvelles cartes`}</button>
+ <div class="seg"><button data-dir="fr" class="${S.dir==='fr'?'on':''}">Français → anglais</button><button data-dir="en" class="${S.dir==='en'?'on':''}">Anglais → français</button></div></div>
+ <div class="mut" style="margin:6px 0">Paquets (touche pour activer ou désactiver) :</div>
+ ${Object.entries(D).map(([k,n])=>{const cs=CARDS.filter(c=>c.d===k),kn=cs.filter(c=>st(c.id)&&st(c.id).box>=3).length;return `<button class="deck ${S.off[k]?'off':''}" data-deck="${k}"><span class="n">${n}</span><span class="mut">${kn}/${cs.length}</span><span class="pb"><i style="width:${kn/cs.length*100}%"></i></span></button>`}).join('')}
+ <button class="btn sec" data-go="cram">Tout passer en revue (sans planning)</button>`;
+}
+let q=[],i=0,flipped=false,res={0:0,1:0,2:0},cram=false;
+function startSes(all){cram=!!all;const d=dueCards().sort((a,b)=>st(a.id).due-st(b.id).due).slice(0,30);
+ const n=newCards().slice(0,d.length?10:15);q=all?active().sort(()=>Math.random()-.5):[...d,...n].sort(()=>Math.random()-.5);i=0;res={0:0,1:0,2:0};if(!q.length)return home();show()}
+function show(){
+ if(i>=q.length)return end();
+ const c=q[i];flipped=false;const front=S.dir==='fr'?c.fr:c.en,back=S.dir==='fr'?c.en:c.fr;
+ app.innerHTML=`<div class="top"><button data-go="home">✕</button><div class="bar"><i style="width:${i/q.length*100}%"></i></div><span class="mut">${i+1}/${q.length}</span></div>
+ <div class="stage"><div class="card" id="card" data-flip="1"><div class="cat">${esc(D[c.d]).toUpperCase()}${st(c.id)?'':' · NOUVELLE'}</div><div class="front">${esc(front)}</div>
+ ${S.dir==='en'?`<button class="say" data-say="1">🔊 Écouter</button>`:''}<div id="bk"></div><div class="tap" id="tap">Touche la carte pour la retourner</div></div></div>
+ <div class="rate" id="rate" style="visibility:hidden"><button class="r0" data-r="0">Raté<small>revient vite</small></button><button class="r1" data-r="1">Hésité<small>revient demain</small></button><button class="r2" data-r="2">Su<small>revient plus tard</small></button></div>`;
+ if(S.dir==='en')speak(c.en);
+}
+function flip(){if(flipped)return;flipped=true;const c=q[i],back=S.dir==='fr'?c.en:c.fr;
+ $('bk').innerHTML=`<div class="back">${esc(back)}</div>${c.note?`<div class="note">⚠ ${esc(c.note)}</div>`:''}${S.dir==='fr'?`<button class="say" data-say="1">🔊 Écouter</button>`:''}`;
+ $('tap').textContent='';$('rate').style.visibility='visible';if(S.dir==='fr')speak(c.en)}
+function rate(r){const c=q[i];res[r]++;
+ if(!cram||st(c.id)){const s=st(c.id)||{box:0,due:0};
+  if(r===0){s.box=0;s.due=Date.now();q.push(c)}else if(r===1){s.box=Math.max(1,s.box);s.due=Date.now()+DAY}else{s.box=Math.min(5,s.box+1);s.due=Date.now()+INT[s.box]*DAY}
+  S.cards[c.id]=s;save()}
+ else if(r===0)q.push(c);
+ i++;show()}
+function end(){app.innerHTML=`<h1>Séance terminée</h1><div class="hero"><div class="big">${res[2]}</div><div class="mut">sues · ${res[1]} hésitées · ${res[0]} ratées (déjà revues)</div></div>
+ <p class="mut">Les cartes ratées reviennent dès la prochaine séance, les cartes sues de plus en plus tard (1, 3, 7, 14 puis 30 jours).</p>
+ <button class="btn" data-go="ses">Encore une séance</button><button class="btn sec" data-go="home">Accueil</button>`}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-say]')){speak(q[i].en);return}
+ if(e.target.closest('[data-flip]')){flip();return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go==='home')return home();if(b.dataset.go==='ses')return startSes(false);if(b.dataset.go==='cram')return startSes(true);
+ if(b.dataset.dir){S.dir=b.dataset.dir;save();return home()}
+ if(b.dataset.deck){const k=b.dataset.deck;S.off[k]=!S.off[k];save();return home()}
+ if(b.dataset.r){if(flipped)rate(+b.dataset.r);return}
+});
+document.addEventListener('keydown',e=>{if(!q.length||!$('card'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}else if(flipped&&'123'.includes(e.key))rate(+e.key-1)});
+home();
+}
+</script>
+</body>
+</html>
