@@ -109,20 +109,20 @@ export const MISSIONS = {
     icon: '🌬', name: 'Le triangle des vitesses', gen: vent, seed: 14,
     pitch: 'θ, vent traversier et effectif, Fb, dérive X, vitesse sol.',
     intro: [
-      { h: 'Couper le vent en deux', t: 'θ = direction du vent − route. Le <b>traversier</b> Vt = Vw × sin θ fait dériver ; l\'<b>effectif</b> Ve = Vw × cos θ freine (face, −) ou pousse (arrière, +).', sc: { ph: 'wind', step: 1 } },
-      { h: 'La règle du 1/60', t: 'Facteur de base <b>Fb = 60 ÷ Vp</b>. Dérive <b>X = Fb × Vt</b> (en degrés). Le vent venu de droite te pousse à gauche : X négatif. On se met dans le vent : <b>Cv = Rv − X</b>, et <b>Vs = Vp + Ve</b>.', sc: { ph: 'wind', step: 3 } },
+      { h: 'Couper le vent en deux', t: 'θ = direction du vent − route. Le <b>traversier</b> Vt = Vw × sin θ fait dériver ; l\'<b>effectif</b> Vd = Vw × cos θ freine (face, −) ou pousse (arrière, +).', sc: { ph: 'wind', step: 1 } },
+      { h: 'La règle du 1/60', t: 'Facteur de base <b>Fb = 60 ÷ Vp</b>. Dérive <b>X = Fb × Vt</b> (en degrés). Le vent venu de droite te pousse à gauche : X négatif. On se met dans le vent : <b>Cv = Rv − X</b>, et <b>Vs = Vp + Vd</b>.', sc: { ph: 'wind', step: 3 } },
     ],
   },
   complet: {
     icon: '✈', name: 'Problème complet', gen: complet, seed: 15,
     pitch: 'Vent + chaîne des caps + durée : le problème d\'exam en entier.',
-    intro: [{ h: 'La méthode', t: '1. θ et le côté du vent · 2. Fb, Vt, Ve · 3. X avec son signe · 4. Cv = Rv − X · 5. Cm = Cv − Dm · 6. Cc = Cm − d · 7. Vs = Vp + Ve · 8. temps = distance ÷ Vs × 60.', sc: { ph: 'wind', step: 3 } }],
+    intro: [{ h: 'La méthode', t: '1. θ et le côté du vent · 2. Fb, Vt, Vd · 3. X avec son signe · 4. Cv = Rv − X · 5. Cm = Cv − Dm · 6. Cc = Cm − d · 7. Vs = Vp + Vd · 8. temps = distance ÷ Vs × 60.', sc: { ph: 'wind', step: 3 } }],
   },
   theorie: {
     icon: '📘', name: 'Questions de cours', gen: theorie, seed: 21,
-    pitch: 'Vi, Vc, Ve, Vp, Vs, Mach, instruments, évolution en montée et en descente.',
+    pitch: 'Vi, Vc, Vp, Vs, Mach, instruments, évolution en montée et en descente.',
     intro: [
-      { h: 'La chaîne des vitesses', t: '<b>Vi</b> (anémomètre) → erreurs d\'instrument et d\'antenne → <b>Vc</b> → compressibilité → <b>Ve</b> → densité (altitude, température) → <b>Vp</b>. <b>Mach</b> = Vp ÷ a (machmètre). <b>Vs</b> = Vp + vent effectif (GPS).' },
+      { h: 'La chaîne des vitesses', t: '<b>Vi</b> (anémomètre) → <b>Vc = Ki × Vi</b> (erreurs d\'instrument et de position) → <b>Vp = K × Vc</b> (compressibilité et densité de l\'air). <b>Mach</b> = Vp ÷ a (machmètre). <b>Vs</b> = Vp + vent effectif (GPS).' },
       { h: 'En montée', t: 'À <b>Vc constante</b> : Vp ↑, Mach ↑. À <b>Mach constant</b> : Vp ↓, Vc ↓. À <b>Vp constante</b> : Vc ↓, Mach ↑. En descente, tout s\'inverse. Au-dessus de FL360, à Mach constant, Vp constante.' },
     ],
   },
@@ -138,13 +138,13 @@ export const MISSIONS = {
   mach: {
     icon: '🚀', name: 'Du Mach à la Vp', gen: mach, seed: 23,
     pitch: 'Température réelle, vitesse du son, Vp = M × a, tropopause.',
-    intro: [{ h: 'La méthode', t: '1. ISA = 15 − 2 × FL/10 (−56,5 °C au-dessus de FL360) · 2. T = ISA + écart · 3. a ≈ 644 + 1,2 T · 4. <b>Vp = M × a</b> (× 0,9 = −10 %) · 5. Vs = Vp + Ve.' }],
+    intro: [{ h: 'La méthode', t: '1. ISA = 15 − 2 × FL/10 (−56,5 °C au-dessus de FL360) · 2. T = ISA + écart · 3. a ≈ 644 + 1,2 T · 4. <b>Vp = M × a</b> (× 0,9 = −10 %) · 5. Vs = Vp + Vd.' }],
   },
   retrouver: {
     icon: '🛰', name: 'Retrouver le vent', gen: retrouver, seed: 24,
-    pitch: 'Le GPS donne route et Vs : dérive, Vt = X ÷ Fb, Ve, angle, force, direction.',
+    pitch: 'Le GPS donne route et Vs : dérive, Vt = X ÷ Fb, Vd, angle, force, direction.',
     intro: [
-      { h: 'Remonter jusqu\'au vent', t: '<b>X = Rv − Cv</b> : + droite, − gauche. Le vent vient du côté <b>opposé</b>. <b>Vt = X ÷ Fb</b>. <b>Ve = Vs − Vp</b> (négatif = face).', sc: { ph: 'wind', step: 2 } },
+      { h: 'Remonter jusqu\'au vent', t: '<b>X = Rv − Cv</b> : + droite, − gauche. Le vent vient du côté <b>opposé</b>. <b>Vt = X ÷ Fb</b>. <b>Vd = Vs − Vp</b> (négatif = face).', sc: { ph: 'wind', step: 2 } },
       { h: 'Angle, force, direction', t: 'Petit ÷ gros : un quart 15°, un tiers 20°, moitié 25°, deux tiers 35°, autant 45° ; si le gros est le travers, 90 − angle. Force ≈ <b>gros + ⅓ du petit</b>. Vent de gauche → route − angle, de droite → route + angle.', sc: { ph: 'wind', step: 3 } },
     ],
   },

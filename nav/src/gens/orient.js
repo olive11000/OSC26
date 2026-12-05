@@ -1,8 +1,8 @@
 // Chapitres IV et V : orientation (caps, relèvements) et vitesses (vent, problème complet)
 // Conventions du cours du 26/11 : Est = +, Ouest = − ; Cv = Cm + Dm ; Cm = Cc + d ; Rv = Cv + X (droite +) ;
 // gisement droite +, gauche − (1 h = 30°) ; Z = Cap + Gt ; QDM = Zm de la station ; QDR = QDM ± 180°.
-// Vent : θ = direction d'où vient le vent − route ; Vt = Vw sin θ ; Ve = Vw cos θ (face −, arrière +) ;
-// Fb = 60 / Vp ; X = Fb × Vt ; Cv = Rv − X ; Vs = Vp + Ve.
+// Vent : θ = direction d'où vient le vent − route ; Vt = Vw sin θ ; Vd = Vw cos θ (face −, arrière +) ;
+// Fb = 60 / Vp ; X = Fb × Vt ; Cv = Rv − X ; Vs = Vp + Vd.
 import { ri, pick, chance, sind, cosd, fr, frs, ang, n360, n180, adiff } from '../util.js';
 import { near, nearAng } from '../ex.js';
 
@@ -231,9 +231,9 @@ function windSteps(w) {
   const fromR = th > 0;
   return [
     { h: 'D\'où vient le vent ?', t: `θ = direction du vent − route. ${fromR ? 'Positif : le vent vient de la <b>droite</b>' : 'Négatif : le vent vient de la <b>gauche</b>'}${Math.abs(th) < 90 ? ', et de l\'avant (vent de face)' : Math.abs(th) > 90 ? ', et de l\'arrière (vent arrière)' : ', pile de travers'}.`, c: `θ = ${ang(W)} − ${ang(Rv)} = <b>${th > 0 ? '+' : '−'}${Math.abs(th)}°</b>`, sc: { ph: 'wind', step: 0 } },
-    { h: 'Les deux morceaux du vent', t: 'Le vent se coupe en deux : le <b>traversier</b> (de côté, il fait dériver) = Vw × sin θ, et l\'<b>effectif</b> (dans l\'axe, il freine ou pousse) = Vw × cos θ.', c: `Vt = ${Vw} × sin ${Math.abs(th)}° = <b>${fr(Vt, 1)} kt</b><br>Ve = ${Vw} × cos ${Math.abs(th)}° = <b>${Ve <= 0 ? '−' : '+'}${fr(Math.abs(Ve), 1)} kt</b> (${Ve < -0.05 ? 'face' : Ve > 0.05 ? 'arrière' : 'nul'})`, sc: { ph: 'wind', step: 1 } },
+    { h: 'Les deux morceaux du vent', t: 'Le vent se coupe en deux : le <b>traversier</b> (de côté, il fait dériver) = Vw × sin θ, et l\'<b>effectif</b> (dans l\'axe, il freine ou pousse) = Vw × cos θ.', c: `Vt = ${Vw} × sin ${Math.abs(th)}° = <b>${fr(Vt, 1)} kt</b><br>Vd = ${Vw} × cos ${Math.abs(th)}° = <b>${Ve <= 0 ? '−' : '+'}${fr(Math.abs(Ve), 1)} kt</b> (${Ve < -0.05 ? 'face' : Ve > 0.05 ? 'arrière' : 'nul'})`, sc: { ph: 'wind', step: 1 } },
     { h: 'La dérive', t: 'Facteur de base Fb = 60 ÷ Vp. Règle du 1/60 : X (en degrés) = Fb × Vt. Le vent pousse l\'avion du côté opposé à celui d\'où il vient.', c: `Fb = 60 ÷ ${Vp} = ${fr(Fb, 2)}<br>X = ${fr(Fb, 2)} × ${fr(Vt, 1)} = ${fr(Math.abs(X), 1)}° → dérive à <b>${fromR ? 'gauche' : 'droite'}</b> : X = <b>${X < 0 ? '−' : '+'}${fr(Math.abs(X), 1)}°</b>`, sc: { ph: 'wind', step: 2 } },
-    { h: 'Cap et vitesse sol', t: 'On se met dans le vent : Cv = Rv − X. Vitesse sol = Vp + Ve.', c: `Cv = ${ang(Rv)} − (${X < 0 ? '−' : '+'}${fr(Math.abs(X), 1)}) = <b>${ang(Cv)}</b><br>Vs = ${Vp} ${Ve < 0 ? '−' : '+'} ${fr(Math.abs(Ve), 1)} = <b>${fr(Vs, 0)} kt</b>`, sc: { ph: 'wind', step: 3 } },
+    { h: 'Cap et vitesse sol', t: 'On se met dans le vent : Cv = Rv − X. Vitesse sol = Vp + Vd.', c: `Cv = ${ang(Rv)} − (${X < 0 ? '−' : '+'}${fr(Math.abs(X), 1)}) = <b>${ang(Cv)}</b><br>Vs = ${Vp} ${Ve < 0 ? '−' : '+'} ${fr(Math.abs(Ve), 1)} = <b>${fr(Vs, 0)} kt</b>`, sc: { ph: 'wind', step: 3 } },
   ];
 }
 function windTraps(w, ids) {
@@ -244,7 +244,7 @@ function windTraps(w, ids) {
   if (ids.x) t.push({ f: (u) => Math.abs(X) > 0.8 && near(u.x, -X, 1), m: `Le vent vient de la ${th > 0 ? 'droite' : 'gauche'} : il te pousse à <b>${th > 0 ? 'gauche' : 'droite'}</b>, donc X ${th > 0 ? 'négatif' : 'positif'}.` });
   if (ids.fb) t.push({ f: (u) => near(u.fb, Vp / 60, 0.05), m: 'Fb = 60 ÷ Vp (et pas Vp ÷ 60) : c\'est un nombre plus petit que 1 dès que Vp > 60 kt.' });
   if (ids.cv) t.push({ f: (u) => Math.abs(X) > 0.8 && nearAng(u.cv, Rv + X, 1), m: 'Cap = Route <b>− X</b> : on met le nez face au vent.' });
-  if (ids.vs) t.push({ f: (u) => Math.abs(Ve) > 2 && near(u.vs, Vp - Ve, 2), m: 'Vs = Vp + Ve, avec Ve <b>négatif</b> si vent de face.' });
+  if (ids.vs) t.push({ f: (u) => Math.abs(Ve) > 2 && near(u.vs, Vp - Ve, 2), m: 'Vs = Vp + Vd, avec Vd <b>négatif</b> si vent de face.' });
   return t;
 }
 export function vent(lv = 1) {
@@ -252,7 +252,7 @@ export function vent(lv = 1) {
   const fields = [];
   if (lv >= 2) fields.push({ id: 'fb', kind: 'num', label: 'Facteur de base Fb', ans: w.Fb, tol: 0.006, tolL: 0.02, dec: 2 });
   fields.push({ id: 'vt', kind: 'num', label: 'Vent traversier Vt', u: 'kt', ans: w.Vt, tol: 1.5, tolL: 3, dec: 1 });
-  fields.push({ id: 've', kind: 'signed', opts: ['face (−)', 'arrière (+)'], u2: 'kt', label: 'Vent effectif Ve', ans: w.Ve, tol: 1.5, tolL: 3, dec: 1, show: `${w.Ve < 0 ? '−' : '+'}${fr(Math.abs(w.Ve), 1)} kt` });
+  fields.push({ id: 've', kind: 'signed', opts: ['face (−)', 'arrière (+)'], u2: 'kt', label: 'Vent effectif Vd', ans: w.Ve, tol: 1.5, tolL: 3, dec: 1, show: `${w.Ve < 0 ? '−' : '+'}${fr(Math.abs(w.Ve), 1)} kt` });
   fields.push({ id: 'x', kind: 'signed', opts: ['gauche (−)', 'droite (+)'], u2: '°', label: 'Dérive X', ans: w.X, tol: 1, tolL: 2, dec: 1, show: `${w.X < 0 ? '−' : '+'}${fr(Math.abs(w.X), 1)}° (${w.X < 0 ? 'gauche' : 'droite'})` });
   if (lv >= 3) fields.push({ id: 'cv', kind: 'ang', label: 'Cap vrai à tenir', ans: w.Cv, tol: 1, tolL: 2 });
   fields.push({ id: 'vs', kind: 'num', label: 'Vitesse sol Vs', u: 'kt', ans: w.Vs, tol: 2, tolL: 3, dec: 0 });
@@ -261,7 +261,7 @@ export function vent(lv = 1) {
     scene: 'wind',
     text: `<p>Route vraie <b>Rv = ${ang(w.Rv)}</b>, vitesse propre <b>Vp = ${w.Vp} kt</b>.</p><p>Vent du <b>${ang(w.W)}</b> pour <b>${w.Vw} kt</b>.</p>`,
     ask: 'Calcule le vent de travers, le vent effectif, la dérive (avec son côté) et la vitesse sol.',
-    hint: 'θ = vent − route. Vt = Vw sin θ, Ve = Vw cos θ (face −). Fb = 60/Vp, X = Fb × Vt. Vs = Vp + Ve.',
+    hint: 'θ = vent − route. Vt = Vw sin θ, Vd = Vw cos θ (face −). Fb = 60/Vp, X = Fb × Vt. Vs ≈ Vp + Vd.',
     fields, steps: windSteps(w), traps: windTraps(w, ids),
     g: { kind: 'wind', ...w },
   });
@@ -293,7 +293,7 @@ export function complet(lv = 1) {
     scene: 'wind',
     text: `<p>Tu dois rejoindre un terrain à <b>${D} NM</b>, route vraie <b>${ang(w.Rv)}</b>. Vp = <b>${w.Vp} kt</b>, vent du <b>${ang(w.W)} / ${w.Vw} kt</b>.</p><p>Déclinaison <b>${EW(Dm)}</b>, déviation <b>${sg(d)}°</b>.</p>`,
     ask: 'Dérive, cap compas, vitesse sol et durée du vol ?',
-    hint: 'Méthode : θ → Vt, Ve → X → Cv = Rv − X → Cm = Cv − Dm → Cc = Cm − d → Vs = Vp + Ve → t = D ÷ Vs × 60.',
+    hint: 'Méthode : θ → Vt, Vd → X → Cv = Rv − X → Cm = Cv − Dm → Cc = Cm − d → Vs = Vp + Vd → t = D ÷ Vs × 60.',
     fields, steps, traps,
     g: { kind: 'wind', ...w, D },
   });

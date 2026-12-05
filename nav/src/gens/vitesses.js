@@ -1,7 +1,7 @@
 // Chapitre VI : les vitesses (cours CNE Pinaud, socle de connaissances)
-// Vi → Vc (erreur donnée) → Ve (≈ Vc) → Vp : +2 % par 1 000 ft, ±1 % par 5 °C d'écart ISA.
+// Vi → Vc (Ki donné) → Vp : +2 % par 1 000 ft, ±1 % par 5 °C d'écart ISA.
 // ISA = 15 − 2 × FL/10 (−56,5 °C au-dessus de FL360). a ≈ 644 + 1,2 × T(°C) (cours : 38,94 √T(K)).
-// Vent : X = Rv − Cv ; Vt = X ÷ Fb ; Ve = Vs − Vp ; force ≈ gros + ⅓ du petit ; vent de gauche → route − angle.
+// Vent : X = Rv − Cv ; Vt = X ÷ Fb ; Vd = Vs − Vp ; force ≈ gros + ⅓ du petit ; vent de gauche → route − angle.
 // Descente à 3° : D = ΔFL / 3 ; Vz = Vs × 5 ; général Vz = pente × Vs / 0,6 ; durée = Δh / Vz.
 import { ri, pick, chance, fr, frs, ang, n360, R2D } from '../util.js';
 import { near, nearAng } from '../ex.js';
@@ -33,14 +33,14 @@ export function retrouver(lv = 1) {
   if (lv >= 2) fields.push({ id: 'fb', kind: 'num', label: 'Facteur de base Fb', ans: Fb, tol: 0.006, tolL: 0.02, dec: 2 });
   fields.push(
     { id: 'vt', kind: 'num', label: 'Vent traversier Vt', u: 'kt', ans: Vt, tol: 1, tolL: 2, dec: 0 },
-    { id: 've', kind: 'signed', opts: ['face (−)', 'arrière (+)'], u2: 'kt', label: 'Vent effectif Ve', ans: Ve, tol: 0, tolL: 1, dec: 0, show: `${sgn(Ve)} kt (${Ve < 0 ? 'face' : 'arrière'})` },
+    { id: 've', kind: 'signed', opts: ['face (−)', 'arrière (+)'], u2: 'kt', label: 'Vent effectif Vd', ans: Ve, tol: 0, tolL: 1, dec: 0, show: `${sgn(Ve)} kt (${Ve < 0 ? 'face' : 'arrière'})` },
     { id: 'w', kind: 'ang', label: 'Direction du vent (d\'où il vient)', ans: W, tol: 6, tolL: 11 },
     { id: 'vw', kind: 'num', label: 'Force du vent', u: 'kt', ans: Vw, tol: 2, tolL: 4, dec: 0 },
   );
   const steps = [
     { h: 'La dérive et son côté', t: `X = Rv − Cv. ${X > 0 ? 'Positif : la route part à <b>droite</b> du nez' : 'Négatif : la route part à <b>gauche</b> du nez'}. L'avion est poussé à ${drift}, donc le vent vient de <b>${from}</b> : toujours le côté opposé.`, c: `X = ${ang(Rv)} − ${ang(Cv)} = <b>${sgn(X)}°</b> → dérive ${drift}, vent de ${from}`, sc: { ph: 'wind', step: 2 } },
     { h: 'Le vent traversier', t: 'On connaît la dérive : on remonte la règle X = Fb × Vt, donc <b>Vt = X ÷ Fb</b>. Diviser par Fb, c\'est multiplier par Vp/60.', c: `Fb = 60 ÷ ${Vp} = ${fr(Fb, 2)} → Vt = ${Xa} ÷ ${fr(Fb, 2)} = ${Xa} × ${frs(Vp / 60, 1)} = <b>${fr(Vt, 0)} kt</b>`, sc: { ph: 'wind', step: 1 } },
-    { h: 'Le vent effectif', t: `Ve = Vs − Vp. ${Ve < 0 ? 'Négatif : tu vas moins vite par rapport au sol, le vent est <b>de face</b>.' : 'Positif : tu vas plus vite par rapport au sol, le vent est <b>arrière</b>.'}`, c: `Ve = ${Vs} − ${Vp} = <b>${sgn(Ve)} kt</b>`, sc: { ph: 'wind', step: 1 } },
+    { h: 'Le vent effectif', t: `Vd = Vs − Vp. ${Ve < 0 ? 'Négatif : tu vas moins vite par rapport au sol, le vent est <b>de face</b>.' : 'Positif : tu vas plus vite par rapport au sol, le vent est <b>arrière</b>.'}`, c: `Vd = ${Vs} − ${Vp} = <b>${sgn(Ve)} kt</b>`, sc: { ph: 'wind', step: 1 } },
     { h: 'L\'angle, de tête', t: `Compare le petit morceau au gros : un quart → 15°, un tiers → 20°, la moitié → 25°, deux tiers → 35°, autant → 45°. Si le gros est le <b>travers</b>, prends 90 − l'angle.${Ve > 0 ? ' Vent <b>arrière</b> : l\'angle se compte depuis la queue, donc depuis la route c\'est 180 − cet angle.' : ''}`, c: `${fr(sm, 0)} / ${fr(big, 0)} ≈ ${fracTxt(r)} → ${a0}°${Vt > Math.abs(Ve) ? ` ; gros = travers → 90 − ${a0} = ${axis}°` : ' ; gros = face'}${Ve > 0 ? ` ; arrière → 180 − ${axis} = ${relM}°` : ''} → angle avec la route ≈ <b>${relM}°</b> (exact ${fr(Math.abs(th), 0)}°)`, sc: { ph: 'wind', step: 0 } },
     { h: 'La force', t: 'Raccourci : <b>gros morceau + un tiers du petit</b>. Vérification : la force est toujours un peu plus grande que le plus gros morceau.', c: `${fr(big, 0)} + ${fr(sm, 0)}/3 ≈ <b>${fr(VwM, 0)} kt</b> (exact √(${fr(Vt, 0)}² + ${fr(Math.abs(Ve), 0)}²) = ${fr(Vw, 1)} kt)`, sc: { ph: 'wind', step: 1 } },
     { h: 'La direction', t: `Le vent vient de <b>${from}</b> : ${from === 'gauche' ? 'à gauche les degrés diminuent, on <b>retire</b>' : 'à droite les degrés augmentent, on <b>ajoute</b>'}. Au-delà de 360, on retire 360 ; sous 0, on ajoute 360.`, c: `${ang(Rv)} ${from === 'gauche' ? '−' : '+'} ${relM} = <b>${ang(Wm)}</b> (exact ${ang(W)}) · vent du <b>${ang(W)} / ${fr(Vw, 0)} kt</b>`, sc: { ph: 'wind', step: 3 } },
@@ -48,16 +48,16 @@ export function retrouver(lv = 1) {
   const traps = [
     { f: (u) => near(u.x, -X, 0), m: 'Dérive = <b>Rv − Cv</b> : route à droite du cap → dérive droite (+).' },
     { f: (u) => near(u.vt, Xa * Fb, 0.4), m: 'On remonte : <b>Vt = X ÷ Fb</b> (on divise, le traversier est plus grand que la dérive).' },
-    { f: (u) => near(u.ve, -Ve, 1), m: 'Ve = <b>Vs − Vp</b> : négatif = vent de face.' },
+    { f: (u) => near(u.ve, -Ve, 1), m: 'Vd = <b>Vs − Vp</b> : négatif = vent de face.' },
     { f: (u) => Math.abs(th) > 8 && Math.abs(th) < 172 && nearAng(u.w, Rv - th, 8), m: `Le vent vient du côté <b>opposé</b> à la dérive : dérive ${drift} → vent de ${from} → route ${from === 'gauche' ? '−' : '+'} angle.` },
     { f: (u) => nearAng(u.w, W + 180, 12), m: 'La direction du vent, c\'est d\'où il <b>vient</b>, pas où il va.' },
-    { f: (u) => near(u.vw, Vt + Math.abs(Ve), 2) && !near(u.vw, Vw, 4), m: 'On n\'additionne pas les morceaux : <b>gros + ⅓ du petit</b>, ou √(Vt² + Ve²).' },
+    { f: (u) => near(u.vw, Vt + Math.abs(Ve), 2) && !near(u.vw, Vw, 4), m: 'On n\'additionne pas les morceaux : <b>gros + ⅓ du petit</b>, ou √(Vt² + Vd²).' },
   ];
   return {
     type: 'retrouver', lv, scene: 'wind', title: 'Retrouver le vent',
     text: `<p>Vitesse propre <b>Vp = ${Vp} kt</b>, cap vrai tenu <b>Cv = ${ang(Cv)}</b>.</p><p>Le GPS affiche une route vraie <b>Rv = ${ang(Rv)}</b> et une vitesse sol <b>Vs = ${Vs} kt</b>.</p>`,
     ask: 'Dérive, vent traversier, vent effectif, puis le vent (direction et force) ?',
-    hint: 'X = Rv − Cv ; le vent vient du côté opposé. Vt = X ÷ Fb. Ve = Vs − Vp. Angle avec le rapport petit/gros. Force ≈ gros + ⅓ du petit. Vent de gauche → route − angle.',
+    hint: 'X = Rv − Cv ; le vent vient du côté opposé. Vt = X ÷ Fb. Vd = Vs − Vp. Angle avec le rapport petit/gros. Force ≈ gros + ⅓ du petit. Vent de gauche → route − angle.',
     fields, steps, traps,
     g: { kind: 'wind', Rv, Vp, th, W, Vw, Fb, Vt, Ve, X, Cv, Vs, hideWind: true },
   };
@@ -82,7 +82,7 @@ export function vitesses(lv = 1) {
     { id: 'vs', kind: 'num', label: 'Vitesse sol', u: 'kt', ans: Vs, tol: Vp * 0.02, tolL: Vp * 0.04, dec: 0 },
   );
   const steps = [
-    { h: 'De Vi à Vc', t: 'L\'erreur d\'instrument et d\'antenne est <b>donnée par l\'énoncé</b> : on l\'applique avec son signe. Ve ≈ Vc (compressibilité négligée).', c: `Vc = ${Vi} ${pm(cp)} ${Math.abs(cp)} % = ${Vi} ${pm(cp)} ${fr(Math.abs(Vi * cp / 100), 1)} = <b>${fr(Vc, 1)} kt</b>` },
+    { h: 'De Vi à Vc', t: '<b>Vc = Ki × Vi</b> : on corrige les erreurs d\'instrument et de position, données par l\'énoncé (Ki ou un pourcentage). Sans Ki, Vc = Vi.', c: `Vc = ${Vi} ${pm(cp)} ${Math.abs(cp)} % = ${Vi} ${pm(cp)} ${fr(Math.abs(Vi * cp / 100), 1)} = <b>${fr(Vc, 1)} kt</b>` },
     { h: 'La température standard', t: 'ISA : 15 °C au niveau de la mer, et on perd 2 °C tous les 1 000 ft.', c: `ISA = 15 − 2 × ${FL / 10} = <b>${sgn(Ti)} °C</b>` },
     { h: 'L\'écart ISA', t: 'Écart = T réelle − T ISA. Quand l\'ISA est négative, enlever un négatif revient à <b>ajouter</b>.', c: `${sgn(T)} − (${sgn(Ti)}) = <b>ISA ${sgn(dI)}</b>` },
   ];
@@ -188,12 +188,12 @@ export function descente(lv = 1) {
 
 // ------------------------------------------------ 5. Questions de cours
 const BANK = [
-  [1, 'La Vc, c\'est la Vi corrigée…', ['des erreurs d\'instrument et d\'antenne', 'de la compressibilité', 'de la densité de l\'air', 'du vent'], 'Vi → Vc : erreurs d\'instrument et d\'antenne. Vc → Ve : compressibilité. Ve → Vp : densité (altitude et température).'],
-  [1, 'La Ve, c\'est la Vc corrigée…', ['de la compressibilité', 'des erreurs d\'antenne', 'de la température', 'du vent'], 'La compressibilité, négligeable sous environ 250 kt : en exercice, Ve ≈ Vc.'],
+  [1, 'La Vc, c\'est la Vi corrigée…', ['des erreurs d\'instrument et de position', 'de la compressibilité', 'de la densité de l\'air', 'du vent'], 'Vc = Ki × Vi : erreurs d\'instrument et de position. Puis Vp = K × Vc : compressibilité et densité.'],
+  [1, 'La Vp, c\'est la Vc corrigée…', ['de la compressibilité et de la densité de l\'air', 'des erreurs de position', 'du vent', 'de la dérive'], 'Trois vitesses air, deux corrections : Vi → Vc (instrument, position) → Vp (compressibilité, densité). Plus haut, plus chaud → plus vite.'],
   [1, 'La Vp, c\'est…', ['la vitesse vraie dans la masse d\'air', 'la vitesse par rapport au sol', 'la vitesse lue sur l\'anémomètre', 'la vitesse corrigée du vent'], 'Vp : vitesse propre, vraie, par rapport à l\'air. Vs : par rapport au sol.'],
   [1, '1 kt, c\'est…', ['1 NM par heure', '1 km par heure', '1 NM par minute', '1 m par seconde'], '1 kt = 1 NM/h = 1,852 km/h.'],
   [1, 'Le nombre de Mach, c\'est…', ['Vp ÷ vitesse du son', 'Vc ÷ vitesse du son', 'Vs ÷ vitesse du son', 'vitesse du son ÷ Vp'], 'M = Vp ÷ a, avec a la vitesse du son locale.'],
-  [1, 'Vs = …', ['Vp + vent effectif', 'Vc + vent effectif', 'Vp − vent traversier', 'Vi + vent effectif'], 'Vs = Vp + Ve (Ve négatif si vent de face).'],
+  [1, 'Vs = …', ['Vp + vent effectif', 'Vc + vent effectif', 'Vp − vent traversier', 'Vi + vent effectif'], 'Vs ≈ Vp + Vd (Vd négatif si vent de face).'],
   [2, 'Quel instrument donne la vitesse sol ?', ['Le GPS', 'L\'anémomètre', 'Le machmètre', 'La centrale aérodynamique'], 'Le GPS mesure le déplacement par rapport au sol. L\'anémomètre et la centrale mesurent par rapport à l\'air.'],
   [2, 'Qu\'affiche l\'anémomètre ?', ['La Vi', 'La Vp', 'La Vs', 'Le Mach'], 'L\'anémomètre affiche la Vi. La centrale aérodynamique calcule Vc, Vp et Mach.'],
   [2, 'Dérive droite : le vent vient…', ['de la gauche', 'de la droite', 'de face', 'de l\'arrière'], 'Le vent pousse l\'avion : il vient toujours du côté opposé à la dérive.'],
@@ -225,7 +225,7 @@ export function theorie(lv = 1) {
     type: 'theorie', lv, scene: 'idle', title: 'Questions de cours',
     text: '<p>Trois questions du socle de connaissances sur les vitesses.</p>',
     ask: 'Choisis la bonne réponse à chaque question.',
-    hint: 'Vi → Vc (instrument, antenne) → Ve (compressibilité) → Vp (densité). Sinus = sur le côté. Le vent vient du côté opposé à la dérive.',
+    hint: 'Vi → Vc (instrument, position) → Vp (compressibilité, densité). Sinus = sur le côté. Le vent vient du côté opposé à la dérive.',
     fields, steps, traps: [], g: {},
   };
 }
