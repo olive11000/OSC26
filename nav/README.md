@@ -5,7 +5,7 @@ Le site repère aussi les pièges classiques : cosinus oublié, km pris pour des
 Les exercices suivent le cours NAV de la BA701 : la Partie 1, le corrigé « Test navigation · 6 exercices types »
 et le cours du 26/11 sur l'orientation et le vent. La Zsécu suit la règle de l'aide-mémoire EFPN.
 
-13 missions, chacune avec deux onglets :
+18 missions, chacune avec deux onglets :
 
 - **Comprendre** : la leçon animée, puis un exemple corrigé étape par étape.
 - **S'entraîner** : des exercices sans fin, sur 3 niveaux, avec indice, correction et pièges.
@@ -16,10 +16,14 @@ et le cours du 26/11 sur l'orientation et le vent. La Zsécu suit la règle de l
 | I · La Terre | méridien (360°/180°), parallèle (090°/270°, Greenwich, antiméridien), deux points du même parallèle, grand cercle (nœuds, vertex, routes), conversions |
 | II · Les cartes | échelle, Mercator (1/cos L), latitude d'étalonnage, quadrangle 30' × 30', convergence (Lambert, terrestre, polaire), Zsécu |
 | III · Le temps | correction de longitude, LMT → Z → heure légale, nuit aéronautique, fuseaux et dates |
-| IV · Orientation | chaîne des caps, dérive, gisements en heures, relèvements, QDM / QDR |
-| V · Les vitesses | triangle des vitesses (θ, Vt, Ve, Fb, X, Vs), problème complet |
+| V · Orientation | chaîne des caps, dérive, gisements en heures, relèvements, QDM / QDR |
+| VI · Les vitesses | questions de cours, Vi → Vc → Vp → Mach, Mach → Vp, triangle des vitesses, retrouver le vent depuis le GPS, problème complet, descente et TOD |
 
 En plus :
+
+- **Programme 7 jours** (`#programme`) : un chapitre par jour avant le contrôle, des tâches qui se cochent toutes seules quand les exercices sont réussis.
+- **Cahier d'erreurs** (`#erreurs`) : chaque exercice raté y est rangé ; refait juste, il en sort.
+- **Contrôles blancs chronométrés** : « Vitesses » et « Tout le programme », en plus des deux tests blancs.
 
 - **Deux tests blancs notés sur 20** : « Terre et cartes », sur le modèle des 6 exercices types, et « Orientation et vitesses ».
 - **Mes pièges** : la liste des erreurs que tu fais le plus souvent.

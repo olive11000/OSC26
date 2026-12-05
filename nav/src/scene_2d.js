@@ -134,7 +134,8 @@ export function windScene(c, area, cur) {
   const th = g.th; // angle du vent par rapport à la route (+ droite)
   // particules de vent
   const dir = th + 180; // le vent souffle vers
-  for (let i = 0; i < 22; i++) {
+  const hide = g.hideWind && cur.mode === 'statement'; // exercice « retrouver le vent » : on ne montre pas la réponse
+  for (let i = 0; i < (hide ? 0 : 22); i++) {
     const s = (i * 0.618) % 1, u = ((tk * 0.18 * (1 + g.Vw / 40) + i * 0.137) % 1);
     const along = -1 + 2 * u, across = -1 + 2 * s;
     const bx = cx + Math.cos(scr(dir)) * along * R * 1.4 + Math.cos(scr(dir + 90)) * across * R * 1.2;
@@ -147,11 +148,18 @@ export function windScene(c, area, cur) {
   pill(c, `route ${ang(g.Rv)}`, cx + 10, area.y + 34, { col: COL.green, size: 12 });
   // vent : flèche qui arrive d'un côté
   const O = [cx, area.cy + 10];
+  if (hide) {
+    pill(c, 'vent : ?', cx + R * 0.55, area.y + 60, { col: COL.cyan, size: 13 });
+    plane(c, cx, base - 60, scr(-g.X * 2), 2.2, '#fff');
+    line(c, [[cx, base - 60], pol(cx, base - 60, R * 0.7, -g.X * 2)], 'rgba(255,255,255,.7)', 2, { dash: [5, 5] });
+    pill(c, `cap ${ang(g.Cv)}`, ...pol(cx, base - 60, R * 0.72, -g.X * 2), { col: '#fff', size: 12, al: 'center' });
+    return;
+  }
   const wFrom = pol(O[0], O[1], R * 0.95, th);
   arrow(c, wFrom[0], wFrom[1], ...pol(O[0], O[1], R * 0.32, th), COL.cyan, 4);
-  pill(c, `vent du ${ang(g.W)} · ${g.Vw} kt`, wFrom[0] + (th > 0 ? -10 : 10), wFrom[1] - 18, { col: COL.cyan, size: 12, al: th > 0 ? 'right' : 'left' });
+  pill(c, `vent du ${ang(g.W)} · ${fr(g.Vw, 0)} kt`, wFrom[0] + (th > 0 ? -10 : 10), wFrom[1] - 18, { col: COL.cyan, size: 12, al: th > 0 ? 'right' : 'left' });
   arc(c, O[0], O[1], R * 0.24, scr(0), scr(th), COL.cyan, 2.5, { a: 0.9 });
-  pill(c, `θ ${th > 0 ? '+' : '−'}${Math.abs(th)}°`, ...pol(O[0], O[1], R * 0.24 + 22, th / 2), { col: COL.cyan, size: 11, al: 'center' });
+  pill(c, `θ ${th > 0 ? '+' : '−'}${fr(Math.abs(th), 0)}°`, ...pol(O[0], O[1], R * 0.24 + 22, th / 2), { col: COL.cyan, size: 11, al: 'center' });
   // décomposition
   if (step >= 1) {
     const a = fade(tk, 0.7, step === 1 ? 0.2 : 0);
@@ -478,4 +486,44 @@ export function convScene(c, area, cur) {
   plane(c, x0 + L * p, y - 34, 0, 1, '#fff', 0.9);
   const items = ["1' de latitude = 1 NM", '1 ft = 0,3048 m · 1 m = 3,28 ft', 'FL 100 = 10 000 ft ≈ 3 048 m', '60" = 1\' · 60\' = 1°', 'MGRS : 4 / 6 / 8 / 10 chiffres = 1 km / 100 m / 10 m / 1 m'];
   items.forEach((s, i) => pill(c, s, cx, y + 96 + i * 30, { col: [COL.green, COL.pink, COL.violet, COL.amber, COL.cyan][i], size: 12, al: 'center' }));
+}
+
+// ======================================================================= profil de descente
+export function profileScene(c, area, cur) {
+  const g = cur.ex.g, sc = cur.sc || {}, tk = cur.tk || 0;
+  const step = cur.mode === 'statement' ? -1 : (sc.step ?? 0);
+  const x0 = area.x + 24, x1 = area.x + area.w - 24, yT = area.y + Math.max(70, area.h * 0.18), yB = area.y + area.h - Math.max(80, area.h * 0.22);
+  const xT = x0 + (x1 - x0) * 0.2, xE = x1 - (x1 - x0) * 0.14;
+  line(c, [[x0, yB + 46], [x1, yB + 46]], 'rgba(255,255,255,.2)', 2);
+  txt(c, 'sol', x0, yB + 64, { size: 11, col: COL.dim, w: 600 });
+  line(c, [[x0, yT], [xT, yT]], '#fff', 3);
+  txt(c, `FL${g.F1}`, x0, yT - 16, { size: 15, col: '#fff' });
+  line(c, [[xT, yT], [xE, yB]], COL.violet, 4, step < 1 ? { dash: [9, 8], off: -tk * 16 } : {});
+  line(c, [[xE, yB], [x1, yB]], '#fff', 3);
+  txt(c, `FL${g.F2}`, x1, yB + 24, { size: 15, col: '#fff', al: 'right' });
+  const mx = (xT + xE) / 2, my = (yT + yB) / 2;
+  pill(c, `pente ${frs(g.p, 1)}°`, mx + 16, my - 14, { col: COL.violet, size: 12 });
+  const u = (tk * 0.09) % 1, ang0 = Math.atan2(yB - yT, xE - xT);
+  plane(c, xT + (xE - xT) * u, yT + (yB - yT) * u, ang0, 1.5, '#fff');
+  if (step >= 1) {
+    const a = fade(tk, 0.6);
+    dot(c, xT, yT, 7, COL.amber, { a });
+    pill(c, 'TOD', xT, yT - 30, { col: COL.amber, size: 13, al: 'center', a });
+    const y = yB + 26;
+    line(c, [[xT, yT + 12], [xT, y + 6]], 'rgba(255,200,90,.6)', 1.5, { dash: [4, 4], a });
+    arrow(c, mx, y, xT + 2, y, COL.amber, 2.5, { a }); arrow(c, mx, y, xE - 2, y, COL.amber, 2.5, { a });
+    pill(c, `${fr(g.D, 1)} NM`, mx, y - 1, { col: COL.amber, size: 13, al: 'center', a });
+  }
+  if (step >= 2) {
+    const a = fade(tk, 0.6), x = Math.min(x1 - 30, xE + 34);
+    arrow(c, x, yT + 20, x, yT + 20 + (yB - yT) * 0.45 * a, COL.cyan, 3);
+    pill(c, `Vz ${fr(g.Vz)} ft/min`, x - 8, yT + 8, { col: COL.cyan, size: 12, al: 'right' });
+  }
+  if (step >= 3 && g.t) pill(c, `durée ${fr(g.t, 1)} min`, x1, area.y + 26, { col: COL.green, size: 12, al: 'right' });
+  if (step >= 4 && g.frac) {
+    const fx = xT + (xE - xT) * g.frac, fy = yT + (yB - yT) * g.frac;
+    dot(c, fx, fy, 7, COL.green);
+    line(c, [[fx, fy], [x0 + 40, fy]], 'rgba(98,227,160,.6)', 1.5, { dash: [5, 5] });
+    pill(c, `${g.fracTxt} → FL${fr(g.FLx, 0)}`, x0 + 36, fy - 2, { col: COL.green, size: 12 });
+  }
 }

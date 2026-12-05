@@ -4,13 +4,14 @@ import { echelle, convergence } from './gens/cartes.js';
 import { temps } from './gens/temps.js';
 import { caps, releve, vent, complet } from './gens/orient.js';
 import { zsecu } from './gens/zsecu.js';
+import { retrouver, vitesses, mach, descente, theorie } from './gens/vitesses.js';
 
 export const CHAPTERS = [
   { id: 'terre', name: 'I · La Terre', col: '#5fd6ff', missions: ['meridien', 'parallele', 'entre2', 'gc', 'conv'] },
   { id: 'cartes', name: 'II · Les cartes', col: '#62e3a0', missions: ['echelle', 'convergence', 'zsecu'] },
   { id: 'temps', name: 'III · Le temps', col: '#ffc35c', missions: ['temps'] },
-  { id: 'orient', name: 'IV · Orientation', col: '#ff6fc8', missions: ['caps', 'releve'] },
-  { id: 'vit', name: 'V · Les vitesses', col: '#b48cff', missions: ['vent', 'complet'] },
+  { id: 'orient', name: 'V · Orientation', col: '#ff6fc8', missions: ['caps', 'releve'] },
+  { id: 'vit', name: 'VI · Les vitesses', col: '#b48cff', missions: ['theorie', 'vitesses', 'mach', 'vent', 'retrouver', 'complet', 'descente'] },
 ];
 
 // étapes d'introduction : { h, t, c?, sc, scene? } (scene 'll' = globe latitude/longitude)
@@ -117,12 +118,52 @@ export const MISSIONS = {
     pitch: 'Vent + chaîne des caps + durée : le problème d\'exam en entier.',
     intro: [{ h: 'La méthode', t: '1. θ et le côté du vent · 2. Fb, Vt, Ve · 3. X avec son signe · 4. Cv = Rv − X · 5. Cm = Cv − Dm · 6. Cc = Cm − d · 7. Vs = Vp + Ve · 8. temps = distance ÷ Vs × 60.', sc: { ph: 'wind', step: 3 } }],
   },
+  theorie: {
+    icon: '📘', name: 'Questions de cours', gen: theorie, seed: 21,
+    pitch: 'Vi, Vc, Ve, Vp, Vs, Mach, instruments, évolution en montée et en descente.',
+    intro: [
+      { h: 'La chaîne des vitesses', t: '<b>Vi</b> (anémomètre) → erreurs d\'instrument et d\'antenne → <b>Vc</b> → compressibilité → <b>Ve</b> → densité (altitude, température) → <b>Vp</b>. <b>Mach</b> = Vp ÷ a (machmètre). <b>Vs</b> = Vp + vent effectif (GPS).' },
+      { h: 'En montée', t: 'À <b>Vc constante</b> : Vp ↑, Mach ↑. À <b>Mach constant</b> : Vp ↓, Vc ↓. À <b>Vp constante</b> : Vc ↓, Mach ↑. En descente, tout s\'inverse. Au-dessus de FL360, à Mach constant, Vp constante.' },
+    ],
+  },
+  vitesses: {
+    icon: '⏱', name: 'De la Vi au Mach', gen: vitesses, seed: 22,
+    pitch: 'Vc, ISA et écart, Vp (+2 % / 1 000 ft, ±1 % / 5 °C), vitesse du son, Mach.',
+    intro: [
+      { h: 'ISA et écart', t: '<b>ISA = 15 − 2 × FL/10</b> (°C). Écart = T réelle − T ISA : plus chaud que le standard = ISA +. Si l\'ISA est négative, enlever un négatif = ajouter.' },
+      { h: 'La Vp de tête', t: 'Vp = Vc <b>+ 2 % par 1 000 ft</b> (FL/10 × 2), puis <b>± 1 % par 5 °C</b> d\'écart ISA. Exemple : Vc 224, FL150, ISA+10 → +30 % = 291 → +2 % ≈ 297 kt.' },
+      { h: 'Vitesse du son et Mach', t: 'Cours : a = 38,94 × √T(K). De tête : <b>a ≈ 644 + 1,2 × T(°C)</b>. <b>M = Vp ÷ a</b>.' },
+    ],
+  },
+  mach: {
+    icon: '🚀', name: 'Du Mach à la Vp', gen: mach, seed: 23,
+    pitch: 'Température réelle, vitesse du son, Vp = M × a, tropopause.',
+    intro: [{ h: 'La méthode', t: '1. ISA = 15 − 2 × FL/10 (−56,5 °C au-dessus de FL360) · 2. T = ISA + écart · 3. a ≈ 644 + 1,2 T · 4. <b>Vp = M × a</b> (× 0,9 = −10 %) · 5. Vs = Vp + Ve.' }],
+  },
+  retrouver: {
+    icon: '🛰', name: 'Retrouver le vent', gen: retrouver, seed: 24,
+    pitch: 'Le GPS donne route et Vs : dérive, Vt = X ÷ Fb, Ve, angle, force, direction.',
+    intro: [
+      { h: 'Remonter jusqu\'au vent', t: '<b>X = Rv − Cv</b> : + droite, − gauche. Le vent vient du côté <b>opposé</b>. <b>Vt = X ÷ Fb</b>. <b>Ve = Vs − Vp</b> (négatif = face).', sc: { ph: 'wind', step: 2 } },
+      { h: 'Angle, force, direction', t: 'Petit ÷ gros : un quart 15°, un tiers 20°, moitié 25°, deux tiers 35°, autant 45° ; si le gros est le travers, 90 − angle. Force ≈ <b>gros + ⅓ du petit</b>. Vent de gauche → route − angle, de droite → route + angle.', sc: { ph: 'wind', step: 3 } },
+    ],
+  },
+  descente: {
+    icon: '🛬', name: 'Descente et TOD', gen: descente, seed: 25,
+    pitch: 'D = ΔFL ÷ 3, Vz = Vs × 5, durée, niveau en cours de descente, autres pentes.',
+    intro: [
+      { h: 'Les règles des 3°', t: '1° ≈ 100 ft par NM, donc à 3° : <b>300 ft par NM</b>. Distance du TOD = <b>ΔFL ÷ 3</b>. Vz = <b>Vs × 5</b>. Toujours la <b>vitesse sol</b>.', sc: { ph: 'prof', step: 2 } },
+      { h: 'Les autres pentes', t: 'D = Δh ÷ (pente × 100). Vz = pente × Vs ÷ 0,6. Pente = 0,6 × Vz ÷ Vs. Durée = Δh ÷ Vz.', sc: { ph: 'prof', step: 3 } },
+    ],
+  },
 };
 
 // tests blancs : suites d'exercices (fonction, niveau, variante forcée)
 export const TESTS = [
   { id: 't1', name: 'Test blanc · Terre et cartes', pitch: 'Les 6 exercices types du test de nav : coordonnées, Mercator, caps et relèvement, Lambert, grand cercle, polaire.', items: [['parallele', 3], ['echelle', 3, 'merc'], ['releve', 3, 'canal'], ['convergence', 2, 'lamb'], ['gc', 3, 'table'], ['convergence', 3, 'pol']] },
   { id: 't2', name: 'Test blanc · Orientation et vitesses', pitch: 'Caps, relèvements, vent, problème complet, heures, Zsécu.', items: [['caps', 3, 'full'], ['releve', 2, 'qdm'], ['vent', 3], ['complet', 3], ['temps', 2], ['zsecu', 3]] },
+  { id: 't3', name: 'Contrôle blanc · Vitesses', pitch: 'Questions de cours, Vi → Mach, Mach → Vp, retrouver le vent, problème complet, descente.', items: [['theorie', 3], ['vitesses', 3], ['mach', 2], ['retrouver', 3], ['complet', 3], ['descente', 2]] },
+  { id: 't4', name: 'Contrôle blanc · Tout le programme', pitch: '8 exercices sur tous les chapitres, comme le jour J.', items: [['parallele', 3], ['gc', 2], ['echelle', 2], ['temps', 2], ['caps', 3, 'full'], ['retrouver', 2], ['vitesses', 3], ['descente', 2]] },
 ];
 
 // générateur au hasard reproductible (pour les exemples des leçons)
