@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Flashcards Météo – Partie 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rapide, une carte à la fois, comme un carnet de bord de poche
+   IDEA: des cartes de météo qu'on retourne, comme des fiches plastifiées de cockpit
+   PICTURE: la carte au centre, grande, qui se retourne
+   COLOUR and TYPE: fond nuit, carte claire, bleu tour, jaune piège ; Archivo large
+   LAYOUT: accueil = paquets + séance ; séance = carte + 3 boutons de note */
+:root{color-scheme:dark;--bg:#0b0f17;--panel:#141b28;--line:#273247;--ink:#eef2f8;--mut:#8b97ab;--y:#ffd23f;--ok:#3ddc84;--ko:#ff5c72;--b:#5b8cff;--o:#ffa24c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:600px;margin:0 auto;padding:14px 14px max(16px,env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+h1{font-size:30px;line-height:1.05;margin:2px 0 4px;font-weight:800;font-stretch:115%}
+.mut{color:var(--mut);font-size:14px}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.big{font-size:42px;font-weight:800;font-stretch:115%;color:var(--y);line-height:1}
+.btn{border:none;border-radius:14px;background:var(--y);color:#111;font:800 18px Archivo,sans-serif;min-height:56px;padding:0 18px;width:100%;margin-top:10px;cursor:pointer}
+.btn.sec{background:var(--panel);color:var(--ink);font-weight:700;font-size:16px;border:1px solid var(--line)}
+.seg{display:flex;gap:6px;margin-top:10px}
+.seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
+.seg button.on{background:var(--b);border-color:var(--b)}
+.deck{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel);margin:6px 0;border:1px solid var(--line);width:100%;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.deck .n{flex:1;font-weight:600}
+.deck.off{opacity:.45}
+.pb{width:90px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--ok)}
+.top{display:flex;align-items:center;gap:10px}
+.top button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px;font:600 14px Archivo,sans-serif}
+.bar{flex:1;height:6px;background:var(--panel);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--y)}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;padding:16px 0}
+.card{background:#f4f6fb;color:#0d1320;border-radius:20px;padding:26px 22px;min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 18px 40px -20px #000}
+.card .cat{font-size:12px;font-weight:800;color:#1f4fd1;letter-spacing:.03em}
+.card .front{font-size:clamp(20px,5.4vw,26px);font-weight:700;line-height:1.3}
+.card .back{font-size:clamp(17px,4.6vw,21px);font-weight:700;color:#0a5c2d;line-height:1.4;border-top:2px solid #d6dbe6;padding-top:12px}
+.card .note{font-size:15px;color:#5a4300;background:#fff1c2;border-radius:10px;padding:8px 10px}
+.card .tap{font-size:14px;color:#6b7690;margin-top:auto}
+.say{align-self:flex-start;border:none;border-radius:999px;background:#1f4fd1;color:#fff;font:700 14px Archivo,sans-serif;padding:8px 14px;cursor:pointer}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rate button{border:none;border-radius:14px;min-height:62px;font:800 16px Archivo,sans-serif;cursor:pointer;color:#111}
+.r0{background:var(--ko)}.r1{background:var(--o)}.r2{background:var(--ok)}
+.rate small{display:block;font-weight:600;font-size:12px;opacity:.75}
+.sum div{padding:8px 0;border-bottom:1px solid var(--line)}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+/* [paquet, question, réponse, piège] */
+const D={circ:'Circulation générale',trop:'Tropiques et moussons',cyc:'Cyclones tropicaux',pert:'Perturbations et fronts',clim:'Climats',vent:'Foehn et vents régionaux',voc:'Vocabulaire anglais'};
+const C=[
+["circ","Qu'est-ce que la circulation générale ?","L'ensemble des grands courants, surtout horizontaux, à l'échelle de la planète. Échelle de temps : environ un mois."],
+["circ","Quelle est la cause de la circulation générale ?","Le déséquilibre thermique : trop d'énergie entre les tropiques, pas assez vers les pôles."],
+["circ","Par quels deux types de transferts l'atmosphère rééquilibre-t-elle ce déséquilibre ?","Méridiens (courants océaniques et atmosphériques) et verticaux (convection, évaporation, condensation)."],
+["circ","Pourquoi la zone la plus chauffée se déplace-t-elle avec les saisons ?","L'axe de la Terre est incliné de 23°26' : le Soleil chauffe surtout un hémisphère, puis l'autre."],
+["circ","Quelles conditions favorisent la forte convection de la ZCIT ?","Chaleur, forte humidité, chaleur latente, tropopause haute, convergence en basses couches, divergence en altitude, faible cisaillement."],
+["circ","Que trouve-t-on en surface à l'équateur météorologique ?","Des basses pressions et la convergence des alizés : la ZCIT (pot-au-noir)."],
+["circ","Décris la cellule de Hadley.","L'air monte à l'équateur, part vers les pôles en altitude, redescend vers 30°, puis revient vers l'équateur en surface : ce sont les alizés."],
+["circ","Direction des alizés dans chaque hémisphère ?","Nord-est dans l'hémisphère nord, sud-est dans l'hémisphère sud."],
+["circ","Que trouve-t-on en surface vers 30° de latitude ?","Les anticyclones subtropicaux dynamiques : subsidence, vents faibles (latitudes des chevaux), temps sec, déserts."],
+["circ","Que trouve-t-on en altitude vers 30° de latitude ?","Le jet subtropical d'ouest."],
+["circ","Pourquoi l'air d'altitude qui part vers les pôles devient-il un vent d'ouest ?","La rotation de la Terre : un mouvement vers les pôles est dévié vers l'est pour un observateur lié à la Terre."],
+["circ","Dans quel hémisphère le jet subtropical est-il le plus fort ?","Dans celui qui est en hiver : hémisphère nord en janvier, hémisphère sud en juillet."],
+["circ","Les alizés sont-ils plus forts en été ou en hiver ?","En hiver, dans l'hémisphère qui est en hiver."],
+["circ","Qu'est-ce que le drainage polaire ?","L'air froid qui s'écoule des pôles vers les latitudes moyennes, en surface."],
+["circ","Au pôle : pression en surface et en altitude ?","Hautes pressions en surface, basses pressions en altitude.","On inverse souvent les deux"],
+["circ","Où se rencontrent l'air polaire et l'air tropical ?","Au front polaire, entre 40 et 70° : c'est la zone barocline, avec des dépressions mobiles."],
+["circ","Quels vents dominent aux latitudes moyennes ?","Les vents d'ouest (westerlies)."],
+["circ","Que font les centres d'action entre juillet et janvier ?","Ils suivent le Soleil : vers le nord en juillet, vers le sud en janvier."],
+["circ","Qu'est-ce qu'El Niño (ENSO) ?","Une variation de la circulation dans le Pacifique d'une année sur l'autre (interannuelle)."],
+["circ","Cite les bandes de latitude, de l'équateur au pôle.","ZCIT (0°), alizés et cellule de Hadley, anticyclones subtropicaux (30°), vents d'ouest et front polaire (40 à 70°), drainage polaire (pôle)."],
+
+["trop","Où se trouve l'équateur thermique en juillet-août ?","Il monte vers le nord, vers 15° N."],
+["trop","Définition de l'équateur météorologique ?","La ligne où convergent les alizés, marquée par des basses pressions en surface : la ZCIT."],
+["trop","Qu'apparaît-il sur les continents de l'hémisphère nord en juillet ?","Des dépressions thermiques continentales : indo-pakistanaise et saharienne."],
+["trop","Qu'est-ce qu'une mousson ?","Un flux transéquatorial dévié : les alizés d'un hémisphère traversent l'équateur et tournent."],
+["trop","Pourquoi y a-t-il mousson en Inde et en Afrique en juillet ?","La ZCIT est très au nord : les alizés de l'hémisphère sud traversent l'équateur, se chargent d'humidité sur l'océan et convergent vers la ZCIT."],
+["trop","Dangers de la mousson indienne pour l'aviation ?","Nombreux orages, visibilité réduite sous les averses, plafonds bas ; effet orographique sur l'Himalaya."],
+["trop","Quel record de pluie cite le cours pour la mousson indienne ?","Cherrapunji : 22 m de pluie en 1961."],
+["trop","Jet d'est tropical (TEJ) : position, altitude, force ?","5 à 20° N, de 10° W à 120° E, entre 150 et 100 hPa (FL450), vent d'est de 60 à 90 kt en été."],
+["trop","En juillet, où est le jet subtropical d'ouest le plus fort ?","Dans l'hémisphère sud (qui est en hiver)."],
+["trop","Qu'est-ce que le FIT en Afrique de l'Ouest ?","La rencontre au sol entre l'Harmattan (air chaud et sec) et la mousson (air humide et plus frais)."],
+["trop","La zone la plus orageuse est-elle sur le FIT ?","Non : elle est décalée au sud du FIT (c'est la ZCIT). L'air sec de l'Harmattan freine la convection.","Piège classique"],
+["trop","Coupe nord-sud de la mousson africaine en juillet ?","Climat saharien et beau temps, puis CU près du FIT, puis lignes de grains, orages et averses, puis pluies de mousson."],
+["trop","Ondes d'est : structure ?","Un creux en surface, une dorsale en altitude."],
+["trop","Ondes d'est : où est l'activité maximale ?","À l'arrière du creux."],
+["trop","Ondes d'est : vitesse, saison, fréquence ?","10 à 20 kt avec l'alizé ; en été et en automne ; une tous les 3 à 4 jours."],
+["trop","Où est la ZCIT en janvier ?","Elle descend vers le sud : près de l'équateur sur les océans, vers 15° S sur les continents."],
+["trop","Que devient la convergence vers la ZCIT en janvier ?","Un courant d'est : alizés de NE au nord, de SE au sud."],
+["trop","Quelles moussons en janvier ?","Les moussons malgache et australienne."],
+["trop","Que se passe-t-il sur l'Inde en janvier ?","Mousson d'hiver : l'anticyclone thermique d'Asie souffle, effet de foehn, ciel clair."],
+["trop","Temps dans la ZCIT sur l'océan (pot-au-noir) ?","Amas convectifs et ciel clair qui alternent, TCU et CB noyés avec orages, vent irrégulier en rafales, fortes pluies, mauvaise visibilité, plafonds bas."],
+["trop","Nébulosité de la ZCIT ?","Localement SCT à BKN, FEW à SCT à grande échelle."],
+["trop","Sur les continents tropicaux, quand la convection se déclenche-t-elle ?","L'après-midi : cycle diurne marqué, évolution rapide."],
+["trop","En juillet, que peuvent faire les anticyclones dynamiques vers 50 à 70° N sur les océans ?","Ralentir et dévier la circulation des perturbations : ce sont des anticyclones de blocage."],
+["trop","Comment peut s'organiser la convection profonde ?","Cellule isolée, amas, en ligne (ligne de grains), en onde, ou en tourbillon (cyclone)."],
+
+["cyc","Structure d'un cyclone tropical, du centre vers l'extérieur ?","L'œil (calme), le mur de CB, puis des bandes spirales de CU, TCU et CB."],
+["cyc","Jusqu'où montent les nuages d'un cyclone ?","Jusqu'à 15 à 18 km, coiffés de cirrus."],
+["cyc","Les 3 dangers principaux d'un cyclone ?","Vents violents, pluies diluviennes, marée de tempête sur les côtes."],
+["cyc","Sens de rotation d'un cyclone dans l'hémisphère nord ?","Sens inverse des aiguilles d'une montre."],
+["cyc","Cycle de vie d'un cyclone tropical ?","Amas convectif, tempête tropicale, tempête tropicale violente, cyclone."],
+["cyc","Nom d'un cyclone dans l'Atlantique nord ?","Hurricane (ouragan), comme dans le Pacifique nord-est."],
+["cyc","Nom d'un cyclone dans le Pacifique nord-ouest ?","Typhoon (typhon)."],
+["cyc","Nom d'un cyclone dans l'océan Indien et le Pacifique sud ?","Cyclone."],
+["cyc","Saison des cyclones dans chaque hémisphère ?","Hémisphère nord : surtout de juillet à novembre. Hémisphère sud : de novembre à mars."],
+
+["pert","Où se concentrent la plupart des risques aéronautiques aux latitudes moyennes ?","Entre 40 et 70° de latitude, dans les familles de perturbations."],
+["pert","Qu'est-ce que la zone barocline ?","La frontière entre l'air tropical et l'air polaire."],
+["pert","Qu'est-ce que les ondes de Rossby ?","Les ondulations du courant d'ouest en altitude."],
+["pert","Combien de talwegs presque permanents dans l'hémisphère nord ?","3, plus marqués en hiver qu'en été."],
+["pert","Qu'est-ce qu'une goutte froide ?","De l'air froid isolé, entouré d'air tropical."],
+["pert","Qu'est-ce qu'une famille de perturbations ?","Plusieurs perturbations qui se suivent sur le front polaire."],
+["pert","Où se forme le jet polaire ?","Là où le gradient horizontal de température est le plus fort, sous le FL350."],
+["pert","Caractéristiques du jet polaire ?","Échelle synoptique, très irrégulier en direction et en force, avec des noyaux plus rapides (jet streaks)."],
+["pert","Sur une image satellite, de quel côté du jet sont son cœur et les cirrus ?","Du côté de l'air chaud."],
+["pert","Qu'est-ce qui déclenche la cyclogenèse ?","Un tourbillon d'altitude se met en phase avec un tourbillon de basses couches : l'équilibre est rompu, la dépression se creuse."],
+["pert","Qu'est-ce que la frontogenèse ?","La dépression entraîne l'air polaire et l'air tropical, le contraste de température se renforce et les fronts apparaissent."],
+["pert","Cycle de vie d'une perturbation, dans l'ordre ?","Cyclogenèse, frontogenèse, occlusion, frontolyse."],
+["pert","Qu'est-ce que l'occlusion ?","Le front froid rattrape le front chaud."],
+["pert","Qu'est-ce que la frontolyse ?","Les masses d'air se mélangent et la perturbation meurt."],
+["pert","Qui a créé le modèle de la frontologie, et quand ?","L'école norvégienne en 1917, adopté en France en 1923."],
+["pert","Ordre des zones au passage d'une perturbation ?","Tête, corps du front chaud, secteur chaud, corps du front froid, traîne."],
+["pert","Pente du front chaud et du front froid ?","Front chaud : douce, 1/100 à 1/200. Front froid : raide, 1/10 à 1/50."],
+["pert","Vitesse du front chaud et du front froid ?","Front chaud : 10 à 20 kt. Front froid : 20 à 30 kt, plus vite, d'où l'occlusion."],
+["pert","Pression au passage d'une perturbation ?","Elle baisse en tête et au front chaud, reste stable dans le secteur chaud, remonte au front froid et en traîne."],
+["pert","Que fait le vent au passage des fronts ?","Il tourne à droite (veers) aux deux fronts, avec des rafales en plus au front froid."],
+["pert","Vent dans le secteur chaud et dans la traîne ?","Ouest dans le secteur chaud, nord-ouest avec rafales dans la traîne."],
+["pert","Visibilité dans chaque zone d'une perturbation ?","Tête bonne, fronts mauvaise, secteur chaud médiocre, traîne très bonne sauf sous les averses."],
+["pert","Nuages en tête de perturbation ?","Des nuages élevés (cirrus)."],
+["pert","Front chaud, air chaud stable : séquence nuageuse et temps ?","CI, puis CS, puis AS, puis NS ; pluie ou neige continue. Plutôt l'hiver sur le continent."],
+["pert","Front chaud, air chaud instable : séquence nuageuse et temps ?","CI, puis CC, puis AC, puis CB et TCU ; averses et rafales. Plutôt l'été."],
+["pert","Secteur chaud en hiver sur le continent (air stable) ?","ST, ou SC si le vent est assez fort ; brouillard d'advection, brume."],
+["pert","Secteur chaud en été (air instable) ?","Ciel clair ou CU, pas de temps significatif."],
+["pert","Front froid avec de l'air chaud instable ?","Les nuages à grand développement vertical deviennent des CB."],
+["pert","Que deviennent les CU et TCU de traîne l'hiver sur sol froid ?","Ils peuvent s'affaisser en SC."],
+["pert","Qu'est-ce qui renforce les CU et TCU dans la traîne ?","La convergence près de la dépression, un front froid secondaire ou la convection."],
+["pert","Qu'est-ce qu'un front froid secondaire ?","Un front qui se forme à l'arrière du front froid quand de l'air encore plus frais arrive."],
+["pert","Qu'est-ce qu'un front ondulant (stationnaire) ?","Un front parallèle au flux directeur (steering flow)."],
+["pert","Que font les trajectoires des perturbations avec les saisons ?","Elles descendent vers le sud en hiver et remontent vers le nord en été."],
+
+["clim","Comment définit-on un climat ?","Avec les moyennes annuelles et mensuelles sur 30 ans, surtout la température et les précipitations."],
+["clim","Quelle classification sert de référence en aéronautique ?","Celle de Köppen."],
+["clim","Où trouve-t-on nuages et pluie à grande échelle ?","Là où l'air monte : la ZCIT et les latitudes tempérées (dépressions dynamiques)."],
+["clim","Où trouve-t-on le temps sec à grande échelle ?","Là où l'air descend : la zone subtropicale et les régions polaires."],
+["clim","Quel est le rôle du vent dans le climat ?","Il porte l'humidité de la mer vers le versant au vent du relief."],
+["clim","Climat équatorial : caractéristiques ?","Températures régulières, humidité forte et constante, averses toute l'année, pas de mois sec ; les mois les plus pluvieux autour des équinoxes."],
+["clim","Climat tropical : caractéristiques ?","En bordure du climat équatorial : saison sèche en hiver, saison des pluies en été."],
+["clim","Climat aride chaud : où et pourquoi ?","Aux latitudes tropicales et subtropicales, sous la subsidence des cellules de Hadley ; 8 à 10 mois secs."],
+["clim","Pourquoi n'y a-t-il pas de climat aride chaud sur les côtes est des continents ?","Le climat tropical y remonte plus haut en latitude."],
+["clim","Climat tempéré océanique : caractéristiques ?","L'océan réduit l'écart entre hiver et été. Hyperocéanique : hiver très doux. Semi-continental : hiver plus froid, été plus chaud et plus pluvieux."],
+["clim","Climat continental à hiver froid : caractéristiques ?","Hiver très marqué avec peu de précipitations ; été plutôt chaud, pas aride, pluies en averses."],
+["clim","Climat polaire : caractéristiques ?","Hiver très froid, été court et peu marqué (moins de 10 °C), très peu de précipitations, surtout de la neige, blizzards."],
+["clim","Climat méditerranéen : caractéristiques ?","Hiver doux, printemps et automne pluvieux (moins de 700 mm/an), été chaud et sec."],
+["clim","Pourquoi l'été méditerranéen est-il sec ?","À cause de la subsidence subtropicale."],
+["clim","Où trouve-t-on le climat méditerranéen ?","Sud de l'Europe, Afrique du Nord, Asie Mineure, côtes ouest des continents (Californie), îles (Japon)."],
+["clim","Climat montagnard : caractéristiques ?","Plus frais, plus nuageux, plus arrosé, plus venteux et plus instable que la plaine voisine ; nombreux microclimats."],
+["clim","Quel climat ? Pas de mois sec, averses toute l'année, températures régulières.","Équatorial."],
+["clim","Quel climat ? Saison sèche l'hiver, saison des pluies l'été.","Tropical."],
+["clim","Quel climat ? 8 à 10 mois secs, sous la subsidence de Hadley.","Aride chaud."],
+["clim","Quel climat ? Hiver doux, été chaud et sec, pluie au printemps et à l'automne.","Méditerranéen."],
+["clim","Kuala Lumpur : quel climat ?","Équatorial."],
+["clim","Calcutta : quel climat ?","Tropical."],
+["clim","Faya (Tchad) : quel climat ?","Aride chaud."],
+["clim","Brest : quel climat ?","Tempéré hyperocéanique."],
+["clim","Metz ou Vienne : quel climat ?","Tempéré semi-continental."],
+["clim","Coppermine : quel climat ?","Polaire."],
+["clim","Nîmes : quel climat ?","Méditerranéen."],
+["clim","Antananarivo : quel climat ?","Montagnard."],
+
+["vent","Foehn : que se passe-t-il sur le versant au vent ?","L'air monte, se refroidit, forme des nuages et il pleut : versant couvert."],
+["vent","Foehn : gradient de l'air sec qui monte ou descend ?","3 °C par 1 000 ft (−3 en montée, +3 en descente)."],
+["vent","Foehn : gradient de l'air saturé, dans le nuage ?","1,8 °C par 1 000 ft (−1,8 en montée, +1,8 en descente)."],
+["vent","Foehn : que fait le point de rosée sur le versant au vent ?","Il baisse : l'air perd sa vapeur d'eau en pleuvant."],
+["vent","Foehn : pourquoi l'air arrive-t-il plus chaud au pied du versant sous le vent ?","Il a perdu de l'eau : le nuage se dissipe plus haut que la base côté au vent, donc l'air redescend plus longtemps à +3 °C/1 000 ft."],
+["vent","Foehn : temps sur le versant sous le vent ?","Air chaud et sec, ciel clair ou peu nuageux."],
+["vent","Foehn : 15 °C au niveau de la mer, base 3 000 ft, sommet 9 000 ft, dissipation à 6 000 ft. Température au pied ?","18,6 °C (6, puis −4,8, puis 0,6, puis 18,6)."],
+["vent","Foehn : 20 °C au niveau de la mer, base 2 000 ft, sommet 8 000 ft, dissipation à 5 000 ft. Température au pied ?","23,6 °C (14, puis 3,2, puis 8,6, puis 23,6)."],
+["vent","Que se passe-t-il au-dessus et derrière une crête ?","Accélération (effet Venturi) et turbulence sur la crête ; sous le vent, subsidence, nuages lenticulaires et turbulence d'ondes."],
+["vent","Que signalent des nuages lenticulaires ?","Des ondes sous le vent, donc de la turbulence."],
+["vent","Autan : direction et région ?","Vent de sud-est, en Languedoc et Midi-Pyrénées."],
+["vent","Autan : pourquoi accélère-t-il ?","Par effet Venturi entre le Massif central et les Pyrénées."],
+["vent","Autan blanc : quand, et quel danger ?","Quand une dépression atlantique approche ; danger : cisaillement (windshear)."],
+["vent","Autan noir : quand, et quels dangers ?","Quand une perturbation arrive ; turbulence, pluie, mauvaise visibilité, plafonds bas."],
+["vent","Mistral ?","Vent du nord dans la vallée du Rhône et en Provence, froid et sec.","Cité mais pas détaillé dans le cours"],
+["vent","Tramontane ?","Vent de nord-ouest en Languedoc-Roussillon, froid et sec.","Cité mais pas détaillé dans le cours"],
+["vent","Bora ?","Vent catabatique froid qui descend des reliefs d'Europe centrale vers le nord de l'Adriatique."],
+["vent","Ghibli ?","Vent chaud, sec et poussiéreux venu du désert, en Tripolitaine (Libye)."],
+["vent","Sirocco ?","Le Ghibli qui s'est chargé d'humidité en traversant la mer ; sud de l'Italie, Sicile, Malte."],
+["vent","Khamsin ?","Vent chaud, sec et poussiéreux venu du désert, en Égypte et sur la mer Rouge."],
+["vent","Harmattan ?","Vent chaud, sec et poussiéreux du Sahara vers l'Afrique de l'Ouest ; sa rencontre avec la mousson forme le FIT."],
+["vent","Chinook ?","Un foehn sur le versant est des Rocheuses."],
+["vent","Pampero ?","Vent froid sur la pampa d'Argentine et d'Uruguay."],
+["vent","Quel vent ? Foehn des Rocheuses.","Chinook."],
+["vent","Quel vent ? Catabatique froid sur l'Adriatique.","Bora."],
+["vent","Quel vent ? Chaud et poussiéreux en Égypte.","Khamsin."],
+["vent","Quel vent ? Froid sur la pampa argentine.","Pampero."],
+["vent","Quel vent ? Ghibli devenu humide en Sicile.","Sirocco."],
+["vent","Cite les vents chauds et les vents froids du cours.","Chauds : Harmattan, Ghibli, Sirocco, Khamsin, Chinook. Froids : Bora, Pampero (et Mistral, Tramontane)."],
+
+["voc","Doldrums","Pot-au-noir : la ZCIT sur l'océan."],
+["voc","ITCZ","ZCIT : zone de convergence intertropicale."],
+["voc","Hadley cell","Cellule de Hadley, entre l'équateur et 30°."],
+["voc","Trade winds","Alizés."],
+["voc","Subtropical dynamic high","Anticyclone subtropical dynamique, vers 30°."],
+["voc","Horse latitudes","Latitudes des chevaux : zone de calmes vers 30°."],
+["voc","Westerly subtropical jet","Jet subtropical d'ouest."],
+["voc","Tropical easterly jet (TEJ)","Jet d'est tropical."],
+["voc","Easterly waves","Ondes d'est."],
+["voc","Monsoon","Mousson."],
+["voc","ITF","FIT : front intertropical."],
+["voc","Thermal low","Dépression thermique."],
+["voc","Blocking high","Anticyclone de blocage."],
+["voc","Tropical revolving storm","Cyclone tropical."],
+["voc","Storm tide","Marée de tempête."],
+["voc","Eye / wall","Œil / mur (d'un cyclone)."],
+["voc","Squall line","Ligne de grains."],
+["voc","Polar draining","Drainage polaire."],
+["voc","Westerlies","Vents d'ouest."],
+["voc","Travelling lows","Dépressions mobiles."],
+["voc","Rossby waves","Ondes de Rossby."],
+["voc","Baroclinic zone","Zone barocline : frontière entre air polaire et air tropical."],
+["voc","Cold drop","Goutte froide."],
+["voc","Jet streak","Noyau de jet, là où le vent est le plus fort."],
+["voc","Warm sector","Secteur chaud."],
+["voc","Head / body / rear","Tête / corps / traîne."],
+["voc","Occlusion","Occlusion : le front froid rattrape le front chaud."],
+["voc","Undulating front","Front ondulant (stationnaire)."],
+["voc","Steering flow","Flux directeur."],
+["voc","To veer","Tourner à droite (pour le vent)."],
+["voc","Windward / leeward","Au vent / sous le vent."],
+["voc","Upstream / downstream","En amont / en aval du relief."],
+["voc","Updraught / subsidence","Ascendance / subsidence (air qui descend)."],
+["voc","Lenticular clouds","Nuages lenticulaires."],
+["voc","Lee waves","Ondes sous le vent."],
+["voc","Advection fog","Brouillard d'advection."],
+["voc","Drizzle","Bruine."],
+["voc","Showers","Averses."],
+];
+const CARDS=[];{const cnt={};C.forEach(([d,fr,en,note])=>{cnt[d]=(cnt[d]||0)+1;CARDS.push({id:d+'-'+cnt[d],d,fr,en,note,rk:cnt[d]})})}
+
+/* ===== état ===== */
+const DAY=864e5,INT=[0,1,3,7,14,30],KEY='flash_meteo2';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+S.cards=S.cards||{};S.off=S.off||{};
+let canSave=true;try{localStorage.setItem(KEY+'_t','1');canSave=localStorage.getItem(KEY+'_t')==='1'}catch(e){canSave=false}
+const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}};
+const st=id=>S.cards[id];
+const active=()=>CARDS.filter(c=>!S.off[c.d]);
+const dueCards=()=>active().filter(c=>st(c.id)&&st(c.id).due<=Date.now());
+const newCards=()=>active().filter(c=>!st(c.id)).sort((a,b)=>a.rk-b.rk);
+const $=id=>document.getElementById(id);const app=$('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/ ([?:;!])/g,'&nbsp;$1');
+
+function home(){
+ q=[];
+ const due=dueCards().length,nw=newCards().length,known=CARDS.filter(c=>st(c.id)&&st(c.id).box>=3).length,seen=CARDS.filter(c=>st(c.id)).length;
+ const when=S.last?new Date(S.last).toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'}):null;
+ app.innerHTML=`<h1>Flashcards Météo</h1><div class="mut">${CARDS.length} cartes sur la partie 2 du cours : circulation générale, tropiques, cyclones, perturbations, climats et vents. Réponds dans ta tête, retourne la carte, puis note-toi honnêtement.</div>
+ ${canSave?'':'<div class="hero" style="border-color:var(--ko);color:var(--ko)">⚠ Ton navigateur bloque l\'enregistrement (navigation privée ou navigateur intégré à une app). Ouvre ce lien dans Safari, hors navigation privée.</div>'}<div class="hero"><div style="display:flex;gap:14px;align-items:center"><div class="big">${seen}</div><div class="mut">cartes déjà vues, dont ${known} bien sues (3 réussites espacées)<br>${due} à revoir maintenant · ${nw} nouvelles${when?'<br>Progression enregistrée : '+when:''}</div></div>
+ <button class="btn" data-go="ses">${due?`Réviser (${Math.min(due,30)} + ${Math.min(nw,10)} nouvelles)`:nw?`Apprendre ${Math.min(nw,15)} nouvelles cartes`:'Tout est à jour'}</button></div>
+ <div class="mut" style="margin:6px 0">Paquets (touche pour activer ou désactiver) :</div>
+ ${Object.entries(D).map(([k,n])=>{const cs=CARDS.filter(c=>c.d===k),kn=cs.filter(c=>st(c.id)&&st(c.id).box>=3).length,sn=cs.filter(c=>st(c.id)).length;return `<button class="deck ${S.off[k]?'off':''}" data-deck="${k}"><span class="n">${n}</span><span class="mut">${sn}/${cs.length} vues</span><span class="pb" style="position:relative"><i style="position:absolute;width:${sn/cs.length*100}%;background:var(--y)"></i><i style="position:absolute;width:${kn/cs.length*100}%"></i></span></button>`}).join('')}
+ <button class="btn sec" data-go="cram">Tout passer en revue (sans planning)</button>`;
+}
+let q=[],i=0,flipped=false,res={0:0,1:0,2:0},cram=false;
+function startSes(all){cram=!!all;const d=dueCards().sort((a,b)=>st(a.id).due-st(b.id).due).slice(0,30);
+ const n=newCards().slice(0,d.length?10:15);q=all?active().sort(()=>Math.random()-.5):[...d,...n].sort(()=>Math.random()-.5);i=0;res={0:0,1:0,2:0};if(!q.length)return home();show()}
+function show(){
+ if(i>=q.length)return end();
+ const c=q[i];flipped=false;
+ app.innerHTML=`<div class="top"><button data-go="home">✕</button><div class="bar"><i style="width:${i/q.length*100}%"></i></div><span class="mut">${i+1}/${q.length}</span></div>
+ <div class="stage"><div class="card" id="card" data-flip="1"><div class="cat">${esc(D[c.d]).toUpperCase()}${st(c.id)?'':' · NOUVELLE'}</div><div class="front">${esc(c.fr)}</div>
+ <div id="bk"></div><div class="tap" id="tap">Réponds dans ta tête, puis touche la carte</div></div></div>
+ <div class="rate" id="rate" style="visibility:hidden"><button class="r0" data-r="0">Raté<small>revient vite</small></button><button class="r1" data-r="1">Hésité<small>revient demain</small></button><button class="r2" data-r="2">Su<small>revient plus tard</small></button></div>`;
+}
+function flip(){if(flipped)return;flipped=true;const c=q[i];
+ $('bk').innerHTML=`<div class="back">${esc(c.en)}</div>${c.note?`<div class="note">⚠ ${esc(c.note)}</div>`:''}`;
+ $('tap').textContent='';$('rate').style.visibility='visible'}
+function rate(r){const c=q[i];res[r]++;
+ if(!cram||st(c.id)){const s=st(c.id)||{box:0,due:0};
+  if(r===0){s.box=0;s.due=Date.now();q.push(c)}else if(r===1){s.box=Math.max(1,s.box);s.due=Date.now()+DAY}else{s.box=Math.min(5,s.box+1);s.due=Date.now()+INT[s.box]*DAY}
+  S.cards[c.id]=s;save()}
+ else if(r===0)q.push(c);
+ i++;show()}
+function end(){q=[];app.innerHTML=`<h1>Séance terminée</h1><div class="hero"><div class="big">${res[2]}</div><div class="mut">sues · ${res[1]} hésitées · ${res[0]} ratées (déjà revues)</div></div>
+ <p class="mut">Les cartes ratées reviennent dès la prochaine séance, les cartes sues de plus en plus tard (1, 3, 7, 14 puis 30 jours).</p>
+ <button class="btn" data-go="ses">Encore une séance</button><button class="btn sec" data-go="home">Accueil</button>`}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-flip]')){flip();return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go==='home')return home();if(b.dataset.go==='ses')return startSes(false);if(b.dataset.go==='cram')return startSes(true);
+ if(b.dataset.deck){const k=b.dataset.deck;S.off[k]=!S.off[k];save();return home()}
+ if(b.dataset.r){if(flipped)rate(+b.dataset.r);return}
+});
+document.addEventListener('keydown',e=>{if(!q.length||!$('card'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}else if(flipped&&'123'.includes(e.key))rate(+e.key-1)});
+home();
+}
+</script>
+</body>
+</html>
