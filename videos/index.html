@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="../gate.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vidéos de cours · OSC26</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OSC26">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0f17">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icons/favicon-32.png">
+<style>
+:root{color-scheme:dark;--bg:#0b0f17;--panel:#141b28;--panel2:#1a2333;--line:#273247;--ink:#eef2f8;--mut:#8b97ab;--y:#ffd23f;--ok:#3ddc84;--b:#5b8cff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 16px)}
+main{max-width:860px;margin:0 auto}
+a{color:inherit}
+h1{font-size:24px;margin:4px 0 2px;line-height:1.1}
+.mut{color:var(--mut);font-size:14px}
+section{margin-top:26px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.card video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.info{padding:12px 14px 14px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.t{font-weight:750;font-size:16px;line-height:1.25}
+.d{color:var(--mut);font-size:13px;white-space:nowrap}
+.s{color:var(--mut);font-size:13px;margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{font:inherit;font-size:13px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+.chips button:active{border-color:var(--y)}
+.chips button i{font-style:normal;color:var(--mut);margin-right:5px}
+.badge{display:inline-block;margin-top:8px;font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.badge.go{color:var(--y);border-color:rgba(255,210,63,.45)}
+.badge.ok{color:var(--ok);border-color:rgba(61,220,132,.45)}
+.exos{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.exos{grid-template-columns:1fr 1fr}.exos .card{margin:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Vidéos de cours</h1>
+<div class="mut">Reprend là où tu t'es arrêté · touche un chapitre pour y sauter</div>
+<div id="list"></div>
+</main>
+<script>
+const V=[
+ {k:'nav',e:'🧭',n:'Navigation',items:[
+  {id:'nav-cours',t:'Tout le cours de NAV',s:'Chapitres I à VII : Terre, cartes, temps, orientation, vitesses, AAF 51',d:1941,ch:[[20,'I · La Terre'],[272,'II · Cartes'],[636,'III · Temps'],[852,'V · Orientation'],[1261,'VI · Vitesses'],[1690,'VII · AAF 51'],[1886,'Idées clés']]},
+  {id:'nav-exo1',t:'Exo 1 · Trouver le vent',s:'CN235 : dérive, Fb, Vt, Ve, puis le vent',d:219,x:1},
+  {id:'nav-exo2',t:'Exo 2 · Du vent au cap',s:'On connaît le vent : cap à afficher et vitesse sol',d:146,x:1},
+  {id:'nav-exo3',t:'Exo 3 · La descente à 3°',s:'Début de descente, Vz, durée, niveau en route',d:162,x:1},
+  {id:'nav-exo4',t:'Exo 4 · De la Vi au Mach',s:'Vi, Vc, Vp, vitesse du son, Mach et Vs',d:173,x:1},
+  {id:'nav-exo5',t:'Exo 5 · Du Mach à la Vp',s:'Retrouver la vitesse propre à partir du Mach',d:124,x:1}]},
+ {k:'meteo',e:'⛅',n:'Météo',items:[
+  {id:'meteo-partie2',t:'Météo partie 2 · Circulation générale et climats',s:'Circulation générale, tropiques, cyclones, perturbations, climats, foehn',d:1089,ch:[[19,'1 · Circulation'],[285,'2 · Tropiques'],[485,'3 · Cyclones'],[551,'4 · Perturbations'],[792,'5 · Climats'],[883,'6 · Foehn, vents'],[1031,'Idées clés']]}]}
+];
+const KEY='osc26_vid';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
+const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+const mmss=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function card(v){
+  return `<div class="card" id="c-${v.id}">
+   <video controls playsinline preload="none" poster="${v.id}.jpg" src="${v.id}.mp4" data-id="${v.id}"></video>
+   <div class="info"><div class="top"><span class="t">${esc(v.t)}</span><span class="d">${mmss(v.d)}</span></div>
+   <div class="s">${esc(v.s)}</div>
+   ${v.ch?`<div class="chips">${v.ch.map(c=>`<button data-id="${v.id}" data-t="${c[0]}"><i>${mmss(c[0])}</i>${esc(c[1])}</button>`).join('')}</div>`:''}
+   <span class="badge" data-b="${v.id}"></span></div></div>`;
+}
+document.getElementById('list').innerHTML=V.map(s=>{
+  const big=s.items.filter(v=>!v.x),ex=s.items.filter(v=>v.x);
+  return `<section id="${s.k}"><h2><span>${s.e}</span>${esc(s.n)}</h2>${big.map(card).join('')}${ex.length?`<div class="exos">${ex.map(card).join('')}</div>`:''}</section>`;
+}).join('');
+const st=load();
+function badge(id){
+  const b=document.querySelector(`[data-b="${id}"]`),r=st[id];if(!b)return;
+  if(!r){b.className='badge';b.textContent='Pas vue';return}
+  if(r.done){b.className='badge ok';b.textContent='Vue en entier';return}
+  b.className='badge go';b.textContent='Reprendre à '+mmss(r.t);
+}
+document.querySelectorAll('video').forEach(vd=>{
+  const id=vd.dataset.id;badge(id);let last=0;
+  vd.addEventListener('loadedmetadata',()=>{const r=st[id];if(r&&!r.done&&r.t>5&&!vd.dataset.seek)vd.currentTime=r.t});
+  vd.addEventListener('timeupdate',()=>{
+    if(Math.abs(vd.currentTime-last)<5)return;last=vd.currentTime;
+    const d=vd.duration||1;st[id]={t:vd.currentTime,done:(st[id]&&st[id].done)||vd.currentTime/d>0.95};save(st);badge(id);
+  });
+  vd.addEventListener('ended',()=>{st[id]={t:0,done:true};save(st);badge(id)});
+  vd.addEventListener('play',()=>document.querySelectorAll('video').forEach(o=>{if(o!==vd)o.pause()}));
+});
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{
+  const vd=document.querySelector(`video[data-id="${b.dataset.id}"]`),t=+b.dataset.t;
+  vd.dataset.seek='1';
+  if(vd.readyState>=1){vd.currentTime=t}else{vd.addEventListener('loadedmetadata',()=>{vd.currentTime=t},{once:true})}
+  vd.play().catch(()=>{});vd.scrollIntoView({block:'center',behavior:'smooth'})
+}));
+if(location.hash){const el=document.querySelector(location.hash);if(el)setTimeout(()=>el.scrollIntoView(),50)}
+</script>
+<script src="../retour.js"></script>
+</body>
+</html>
