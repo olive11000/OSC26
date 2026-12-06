@@ -94,11 +94,13 @@ const C='https://claude.ai/artifact/';
 const SUBJ=[
  {k:'nav',e:'🧭',n:'Navigation',apps:[
    ['Mission NAV','nav/','Exercices corrigés, programme 7 jours, contrôles blancs','nav'],
-   ['Parcours NAV','parcours/','Les calculs en répétition espacée','parcours']],
+   ['Parcours NAV','parcours/','Les calculs en répétition espacée','parcours'],
+   ['Par cœur NAV','par-coeur-nav/','Questions de cours : cartes, chiffres, sigles, tableaux à trous','nav_coeur_v1']],
   fiches:[['Fiche NAV – Calculs et formules','BVjxvcRcm8Ni6JXetwBSTc','f'],['Programme NAV – 7 jours pour viser 20/20','M7NH5thUoYZLnQFEJ47sps','f'],['Calcul mental NAV','Ve4x6Y1TWejfUBvR2WHEDX','x'],['NAV éclair','PZPmyRB9Qkd5Btrecuge21','x'],['Fiche Nav — Need to know (contrôle 23/11)','PBwEy9EBRU4VK6drQ7LvyW','f'],['Nav Partie 1 — Exercices de synthèse','MmqSZsLyieNXtGWN9ASS9p','f'],['Flashcards Nav · Partie 1','L4UK1zMWVGG4U6CdNjR7aN','x'],['Fiches Nav — Partie 1 : la Terre et les cartes','BmDm8rFZchgtufTT5Q7tmz','f'],['Nav — Need to know (test du 6 novembre)','Q5hDm69dSWwEHAcvNaR77E','f']]},
  {k:'meteo',e:'⛅',n:'Météo',apps:[
    ['Flashcards Météo','flashcards-meteo/','Partie 2 : circulation, tropiques, fronts, climats, vents','flash_meteo2'],
-   ['Circulation générale 3D','circulation/','Le globe interactif',null]],
+   ['Circulation générale 3D','circulation/','Le globe interactif',null],
+   ['Par cœur Météo','par-coeur-meteo/','Cartes, chiffres, anglais, tableaux à trous','mto_coeur_v1']],
   fiches:[['Fiche Météo – Partie 2 : circulation générale et climats','B6rBUH7qSDYptAgWhRV5Bb','f'],['Fiche de révision — Météo partie 1','NBA4avdKab8YJ7tpx35gY8','f'],['Météo expliquée simplement — tout le programme','3NuhUDfziqWxo9mX9BUa21','s'],['Briefing météo : METAR, TAF, TEMSI, WINTEM','CsNupzpkdAnqJcqadhn46L','f'],['Fiche récap Météo — du début au chapitre de l\'eau','F8n4z8P977WPzZCof2pXnq','f'],['Fiches Météo — Altimétrie','8Ht5dZ6MuRiBrmAPRQwEdN','f']]},
  {k:'fh',e:'🧠',n:'Facteurs humains',apps:[
    ['Contrôle blanc FH','controle-fh/','Les 10 questions du contrôle, notées sur 20','fh_test_v1'],
@@ -134,7 +136,7 @@ function badge(key){
   if(!s)return '<span class="badge">Pas commencé</span>';
   if(key==='nav'){const e=(s.err||[]).length;return e?`<span class="badge due">${e} au cahier d'erreurs</span>`:`<span class="badge ok">${Math.round(s.xp||0)} XP</span>`}
   if(key==='parcours')return '<span class="badge ok">En cours</span>';
-  if(key==='da_coeur_v1'){const now=Date.now();let d=0,n=0;['c','n','s','t'].forEach(m=>Object.values(s[m]||{}).forEach(c=>{n++;if(c.due<=now)d++}));return !n?'<span class="badge">Pas commencé</span>':d?`<span class="badge due">${d} à revoir</span>`:`<span class="badge ok">À jour · ${n} vues</span>`}
+  if(/_coeur_v1$/.test(key)){const now=Date.now();let d=0,n=0;['c','n','s','t'].forEach(m=>Object.values(s[m]||{}).forEach(c=>{n++;if(c.due<=now)d++}));return !n?'<span class="badge">Pas commencé</span>':d?`<span class="badge due">${d} à revoir</span>`:`<span class="badge ok">À jour · ${n} vues</span>`}
   if(key==='fh_test_v1'){if(s.cur)return '<span class="badge due">Copie en cours</span>';const h=(s.hist||[]).slice(-1)[0];return h?`<span class="badge ${h.s>=14?'ok':'due'}">Dernière note : ${String(h.s).replace('.',',')}/20</span>`:'<span class="badge">Pas commencé</span>'}
   const cs=Object.values(s.cards||{}),now=Date.now(),due=cs.filter(c=>c.due<=now).length;
   if(!cs.length)return '<span class="badge">Pas commencé</span>';

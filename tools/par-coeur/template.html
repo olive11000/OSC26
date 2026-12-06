@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<script src="../gate.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>__TITLE__</title>
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0b0f17">
+<style>
+:root{color-scheme:dark;--bg:#0b0f17;--panel:#141b28;--panel2:#1a2333;--line:#273247;--ink:#eef2f8;--mut:#8b97ab;--y:#ffd23f;--ok:#3ddc84;--ko:#ff5c72;--o:#ffa24c;--b:#5b8cff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 16px)}
+main{max-width:760px;margin:0 auto}
+h1{font-size:24px;margin:4px 0 6px;line-height:1.15}
+h2{font-size:17px;margin:22px 0 10px}
+.mut{color:var(--mut);font-size:14px}
+button{font-family:inherit}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.mode{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink);min-height:118px}
+.mode:active{background:var(--panel2)}
+.mode .e{font-size:22px}.mode .t{font-weight:800;font-size:16px}.mode .s{color:var(--mut);font-size:13px;flex:1;line-height:1.3}
+.badge{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--panel2);color:var(--mut)}
+.badge.due{background:rgba(255,210,63,.15);color:var(--y)}.badge.ok{background:rgba(61,220,132,.12);color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;font-weight:650}
+.chip.off{opacity:.38;text-decoration:line-through}
+.btn{display:block;width:100%;padding:15px;border-radius:13px;border:0;background:var(--y);color:#111;font-weight:800;font-size:17px;margin-top:10px;text-align:center}
+.btn.sec{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top button{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;width:40px;height:40px;font-size:16px;flex:none}
+.bar{flex:1;height:8px;background:var(--panel2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--y)}
+.card{background:#fff;color:#0b0f17;border-radius:18px;padding:20px;min-height:250px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.cat{font-size:12px;font-weight:800;letter-spacing:.06em;color:#3b5bdb;text-transform:uppercase}
+.front{font-size:clamp(19px,5.2vw,24px);font-weight:700;line-height:1.3}
+.front.big{font-size:40px;font-weight:900;text-align:center;margin:auto 0}
+.back{border-top:2px solid #d6dbe6;padding-top:12px;font-size:clamp(17px,4.6vw,20px);font-weight:750;color:#0a5c2d;line-height:1.4}
+.expl{font-size:15px;color:#4b5565;font-weight:500;line-height:1.45}
+.tap{margin-top:auto;text-align:center;color:#8a93a6;font-size:14px}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.rate.two{grid-template-columns:1fr 1fr}
+.rate button{padding:14px 6px;border-radius:13px;border:0;font-weight:800;font-size:16px;color:#111}
+.rate small{display:block;font-weight:600;font-size:11px;opacity:.7}
+.r0{background:var(--ko)}.r1{background:var(--o)}.r2{background:var(--ok)}
+.rate .hint{outline:3px solid #fff;outline-offset:2px}
+form.typed{display:flex;gap:8px;margin-top:4px}
+form.typed input{flex:1;padding:14px;border-radius:12px;border:2px solid #d6dbe6;font-size:18px;outline:none;background:#f4f6fb;color:#0b0f17}
+form.typed input:focus{border-color:#3b5bdb}
+form.typed button{padding:0 16px;border-radius:12px;border:0;background:#0b0f17;color:#fff;font-weight:800;font-size:16px}
+.verdict{font-weight:900;font-size:18px}.verdict.ok{color:#0a8a43}.verdict.ko{color:#d12c45}
+.you{font-size:14px;color:#4b5565}
+.opts{display:grid;gap:6px}.opts div{padding:8px 10px;border-radius:10px;background:#eef1f7;font-size:15px}
+.linkbtn{background:none;border:0;color:#3b5bdb;font-weight:700;font-size:14px;padding:0;align-self:flex-start}
+.tlist a{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.tlist{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;margin-bottom:12px}
+.tlist .h{padding:10px 14px;font-size:13px;font-weight:800;color:var(--mut)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}.dot.due{background:var(--y)}.dot.ok{background:var(--ok)}
+.tlist .n{flex:1;font-size:15px}.tlist .x{color:var(--mut);font-size:12px}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;margin:10px 0}
+.seg button{flex:1;padding:9px;border:0;border-radius:9px;background:none;color:var(--mut);font-weight:700;font-size:14px}
+.seg button.on{background:var(--panel2);color:var(--ink)}
+.trow{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.trow.ok{border-color:var(--ok)}.trow.ko{border-color:var(--ko)}
+.trow .k{font-weight:800;font-size:16px;margin-bottom:6px}
+.fld{display:flex;gap:8px;padding:5px 0;font-size:15px;border-top:1px dashed var(--line)}
+.fld:first-of-type{border-top:0}
+.fld .l{color:var(--mut);font-size:13px;flex:0 0 36%;padding-top:1px}
+.fld .v{flex:1}
+.hid{display:inline-block;min-width:90px;height:22px;border-radius:7px;background:repeating-linear-gradient(45deg,#273247 0 8px,#1f293b 8px 16px)}
+.trow .rb{display:flex;gap:8px;margin-top:10px}.trow .rb button{flex:1;padding:10px;border-radius:10px;border:0;font-weight:800;color:#111}
+.sum{font-size:42px;font-weight:900;color:var(--y);line-height:1}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+const DATA=__DATA__;
+const META=DATA.meta,CH=DATA.chapters,CHN=Object.fromEntries(CH.map(c=>[c.k,c])),CARDS=DATA.cards,LEX=DATA.lex,TABLES=DATA.tables;
+const KEY=META.key,DAY=864e5,INT=[0,1,3,7,14,30];
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+['c','n','s','t','off'].forEach(k=>S[k]=S[k]||{});
+const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id),app=$('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/ ([?:;!»])/g,'&nbsp;$1').replace(/« /g,'«&nbsp;');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const on=d=>!S.off[d];
+
+/* --- répétition espacée --- */
+function grade(m,id,r){const s=S[m][id]||{box:0,due:0};
+ if(r===0){s.box=0;s.due=Date.now()}else if(r===1){s.box=Math.max(1,s.box);s.due=Date.now()+DAY}else{s.box=Math.min(5,s.box+1);s.due=Date.now()+INT[s.box]*DAY}
+ S[m][id]=s;save()}
+const due=(m,id)=>S[m][id]&&S[m][id].due<=Date.now();
+const known=(m,id)=>S[m][id]&&S[m][id].box>=3;
+
+/* --- les 3 jeux de cartes --- */
+const POOL={
+ c:()=>[...CARDS.filter(c=>on(c.d)&&!c.nOnly).map(c=>({id:c.id,kind:'q',x:c})),...(on('lex')?LEX.map(l=>({id:l.id,kind:'lx',x:l})):[])],
+ n:()=>CARDS.filter(c=>c.n&&on(c.d)).map(c=>({id:c.id,kind:'n',x:c})),
+ s:()=>LEX.map(l=>({id:l.id,kind:'s',x:l}))
+};
+const MODES={
+ c:{e:'🃏',t:'Cartes',s:'Question, puis tu retournes : '+CARDS.filter(c=>!c.nOnly).length+' questions du cours + '+LEX.length+' '+META.lexWord},
+ n:{e:'🔢',t:'Chiffres',s:META.nSub},
+ s:{e:META.sIcon,t:META.sTitle,s:META.sSub},
+ t:{e:'📋',t:'Tableaux à trous',s:'Les '+TABLES.length+' tableaux du cours, cases cachées à retrouver'}
+};
+function counts(m){
+ if(m==='t'){const ts=TABLES.filter(t=>on(t.d));return{tot:ts.length,due:ts.filter(t=>due('t',t.id)).length,neu:ts.filter(t=>!S.t[t.id]).length,kn:ts.filter(t=>known('t',t.id)).length}}
+ const p=POOL[m]();return{tot:p.length,due:p.filter(c=>due(m,c.id)).length,neu:p.filter(c=>!S[m][c.id]).length,kn:p.filter(c=>known(m,c.id)).length};
+}
+
+/* --- accueil --- */
+function home(){
+ Q=[];
+ app.innerHTML=`<h1>${esc(META.title)}</h1>
+ <div class="mut">${esc(META.intro)} Ce que tu rates revient vite, ce que tu sais revient de plus en plus tard.</div>
+ <div class="modes">${Object.entries(MODES).map(([m,M])=>{const c=counts(m);
+   return `<button class="mode" data-mode="${m}"><span class="e">${M.e}</span><span class="t">${M.t}</span><span class="s">${M.s}</span>
+   <span class="badge ${c.due?'due':c.kn?'ok':''}">${c.due?c.due+' à revoir':c.neu===c.tot?c.tot+' à découvrir':c.kn+'/'+c.tot+' sus'}</span></button>`}).join('')}</div>
+ <h2>Chapitres</h2><div class="mut" style="margin:-4px 0 10px">Touche pour ne travailler que certains chapitres.</div>
+ <div class="chips">${CH.map(c=>`<button class="chip ${S.off[c.k]?'off':''}" data-chip="${c.k}">${c.icon} ${esc(c.n)}</button>`).join('')}<button class="chip ${S.off.lex?'off':''}" data-chip="lex">${META.sIcon} ${esc(META.sTitle)}</button></div>
+ <div class="row2" style="display:flex;gap:8px;margin-top:10px"><button class="btn sec" style="margin:0;padding:10px;font-size:14px" data-all="1">Tout cocher</button><button class="btn sec" style="margin:0;padding:10px;font-size:14px" data-all="0">Tout décocher</button></div>
+ <p class="note">${esc(META.note)}</p>`;
+}
+
+/* --- séance de cartes (modes c, n, s) --- */
+let Q=[],qi=0,M='c',res,flipped,checked;
+function startCards(m,all){
+ M=m;const p=POOL[m]();
+ const d=shuffle(p.filter(c=>due(m,c.id))).slice(0,m==='c'?30:20);
+ const nw=p.filter(c=>!S[m][c.id]);const nn=all?p.length:(d.length?10:15);
+ Q=all?shuffle(p.slice()):shuffle([...d,...shuffle(nw).slice(0,nn)]);
+ if(!Q.length){alertDone();return}
+ qi=0;res={0:0,1:0,2:0};show();
+}
+function alertDone(){app.innerHTML=`<div class="top"><button data-go="home">✕</button></div><h1>Rien à revoir ici</h1><p class="mut">Tout est à jour dans ce mode pour les chapitres choisis. Reviens plus tard, ou passe tout en revue.</p><button class="btn" data-go="cram">Tout passer en revue</button><button class="btn sec" data-go="home">Accueil</button>`}
+function head(){return `<div class="top"><button data-go="home" aria-label="Quitter">✕</button><div class="bar"><i style="width:${qi/Q.length*100}%"></i></div><span class="mut">${qi+1}/${Q.length}</span></div>`}
+function chap(c){return c.kind==='lx'||c.kind==='s'?META.lexLabel+(c.x.p?' · '+c.x.p:''):(CHN[c.x.d].code+' · '+CHN[c.x.d].n)}
+function show(){
+ if(qi>=Q.length)return end();
+ const c=Q[qi];flipped=false;checked=null;
+ let body='';
+ if(c.kind==='q')body=`<div class="front">${esc(c.x.q)}</div><div id="bk"></div><div class="tap" id="tap">Réponds dans ta tête, puis touche la carte</div>`;
+ if(c.kind==='lx')body=`<div class="front big">${esc(c.x.s)}</div><div id="bk"></div><div class="tap" id="tap">Que veut dire ce sigle ? Touche la carte</div>`;
+ if(c.kind==='n')body=`<div class="front">${esc(c.x.q)}</div><form class="typed" id="f"><input id="in" inputmode="decimal" autocomplete="off" placeholder="Ta réponse (avec les chiffres)"><button>OK</button></form>${c.x.o?'<button class="linkbtn" id="hint">Indice : voir les 4 propositions</button>':''}<div id="bk"></div>`;
+ if(c.kind==='s')body=`<div class="front">${esc(c.x.def)}</div><form class="typed" id="f"><input id="in" autocapitalize="${META.sCaps?'characters':'none'}" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(META.sPlaceholder)}"><button>OK</button></form><div id="bk"></div>`;
+ const flip=c.kind==='q'||c.kind==='lx';
+ app.innerHTML=head()+`<div class="card" ${flip?'data-flip="1"':''}><div class="cat">${esc(chap(c))}${S[M][c.id]?'':' · nouvelle'}</div>${body}</div>
+ <div class="rate" id="rate" style="visibility:hidden"><button class="r0" data-r="0">Raté<small>revient vite</small></button><button class="r1" data-r="1">Hésité<small>demain</small></button><button class="r2" data-r="2">Su<small>plus tard</small></button></div>`;
+ if(!flip){const f=$('f'),i=$('in');setTimeout(()=>i.focus(),60);f.onsubmit=e=>{e.preventDefault();check()};
+  const h=$('hint');if(h)h.onclick=()=>{h.outerHTML=`<div class="opts">${c.x.o.map(o=>`<div>${esc(o)}</div>`).join('')}</div>`}}
+}
+function flip(){if(flipped)return;flipped=true;const c=Q[qi];
+ $('bk').innerHTML=c.kind==='q'?`<div class="back">${esc(c.x.a)}</div>${c.x.e?`<div class="expl">${esc(c.x.e)}</div>`:''}`:`<div class="back">${esc(c.x.def)}</div>${c.x.p?`<div class="expl">${esc(c.x.p)}</div>`:''}`;
+ $('tap').textContent='';$('rate').style.visibility='visible'}
+
+/* vérification des réponses tapées */
+const NUM=/\d{1,3}(?:[   ]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?/g;
+const nums=s=>[...new Set((String(s).match(NUM)||[]).map(x=>parseFloat(x.replace(/[   ]/g,'').replace(',','.'))))];
+const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+const up=s=>String(s).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9]/g,'');
+function check(){
+ if(checked!==null)return;const c=Q[qi],v=$('in').value.trim();if(!v)return;
+ let ok;
+ if(c.kind==='n'){const A=c.x.n,got=nums(v),noPar=A.replace(/\([^)]*\)/g,' '),par=(A.match(/\(([^)]*)\)/g)||[]).join(' ');const alts=[nums(A),nums(noPar),nums(par),...noPar.split(/\s\/\s|\s+ou\s+|\s*;\s*/).map(nums)].filter(w=>w.length);ok=alts.some(w=>w.every(x=>got.includes(x)))}
+ else{const cand=[c.x.s,...c.x.s.split(/\s*[\/,]\s*|\s+ou\s+|\s*\(|\)\s*/)].map(x=>up(x).replace(/^TO(?=[A-Z]{3})/,'')).filter(Boolean),u=up(v).replace(/^TO(?=[A-Z]{3})/,'');ok=cand.some(x=>x===u||(x.length>=8&&lev(x,u)<=Math.floor(x.length/8)))}
+ checked=ok;$('in').disabled=true;
+ const ans=c.kind==='n'?`<div class="back">${esc(c.x.a)}</div>${c.x.e?`<div class="expl">${esc(c.x.e)}</div>`:''}`:`<div class="back">${esc(c.x.s)}</div>${c.x.p?`<div class="expl">${esc(c.x.p)}</div>`:''}`;
+ $('bk').innerHTML=`<div class="verdict ${ok?'ok':'ko'}">${ok?'✓ Juste':'✗ Pas tout à fait'}</div><div class="you">Tu as écrit : ${esc(v)}</div>${ans}`;
+ const r=$('rate');r.classList.add('two');r.innerHTML=`<button class="r0 ${ok?'':'hint'}" data-r="0">Raté<small>revient vite</small></button><button class="r2 ${ok?'hint':''}" data-r="2">Su<small>plus tard</small></button>`;r.style.visibility='visible';
+ const h=$('hint');if(h)h.remove();
+}
+function rate(r){const c=Q[qi];res[r]++;grade(M,c.id,r);if(r===0)Q.push(c);qi++;show()}
+function end(){Q=[];app.innerHTML=`<h1>Séance terminée</h1><div class="trow"><div class="sum">${res[2]}</div><div class="mut">sues · ${res[1]} hésitées · ${res[0]} ratées (déjà revues)</div></div>
+ <button class="btn" data-go="again">Encore une séance</button><button class="btn sec" data-go="home">Accueil</button>`}
+
+/* --- tableaux à trous --- */
+let T=null,hideLeft=false,SER=null;
+const tState=t=>!S.t[t.id]?'new':due('t',t.id)?'due':'ok';
+function urgentOrder(ts){const r={due:0,new:1,ok:2};return [...ts].sort((a,b)=>r[tState(a)]-r[tState(b)]||((S.t[a.id]||{}).due||0)-((S.t[b.id]||{}).due||0))}
+function tableList(){
+ Q=[];SER=null;T=null;const ts=TABLES.filter(t=>on(t.d));
+ const order=urgentOrder(ts);
+ const byCh=CH.filter(c=>on(c.k)).map(c=>[c,ts.filter(t=>t.d===c.k)]).filter(x=>x[1].length);
+ app.innerHTML=`<div class="top"><button data-go="home">✕</button><div class="mut">Tableaux à trous</div></div>
+ <h1>Tableaux à trous</h1><div class="mut">Les cases sont cachées : récite la ligne, touche-la pour vérifier, puis dis si tu savais.</div>
+ ${order.length?`<button class="btn" data-series="5">▶ Enchaîner 5 tableaux</button>
+ <div style="display:flex;gap:8px"><button class="btn sec" data-series="10">▶ 10 tableaux</button><button class="btn sec" data-series="all">▶ Tous (${ts.length})</button></div>
+ <p class="note">Les séries commencent par les tableaux à revoir, puis les nouveaux. Pour un seul chapitre, touche ▶ à côté de son nom.</p>`:'<p class="mut">Aucun chapitre sélectionné.</p>'}
+ ${byCh.map(([c,l])=>`<div class="tlist"><div class="h" style="display:flex;align-items:center;gap:8px"><span style="flex:1">${c.icon} ${esc(c.code)} · ${esc(c.n)}</span>${l.length>1?`<button class="chip" style="padding:5px 10px" data-series="ch:${c.k}">▶ ${l.length}</button>`:''}</div>${l.map(t=>{const st=S.t[t.id];
+   return `<a href="#" data-table="${t.id}"><span class="dot ${({new:'',due:'due',ok:'ok'})[tState(t)]}"></span><span class="n">${esc(t.title)}</span><span class="x">${st&&st.best!=null?st.best+'/'+t.rows.length:t.rows.length+' lignes'}</span></a>`}).join('')}</div>`).join('')}`;
+}
+function startSeries(arg){
+ const ts=TABLES.filter(t=>on(t.d));let ids;
+ if(arg==='all')ids=ts.map(t=>t.id);
+ else if(arg.startsWith('ch:'))ids=ts.filter(t=>t.d===arg.slice(3)).map(t=>t.id);
+ else if(arg==='redo')ids=SER.res.filter(r=>r&&r.good<r.n).map(r=>r.id);
+ else ids=urgentOrder(ts).slice(0,+arg).map(t=>t.id);
+ if(!ids.length)return tableList();
+ SER={ids,k:0,res:[]};openTable(ids[0]);
+}
+function openTable(id){T={t:TABLES.find(x=>x.id===id),open:{},mark:{}};drawTable();scrollTo(0,0)}
+function drawTable(){
+ const t=T.t,n=t.rows.length,done=Object.keys(T.mark).length,good=Object.values(T.mark).filter(Boolean).length;
+ const inSer=SER&&SER.ids[SER.k]===t.id,last=inSer&&SER.k===SER.ids.length-1;
+ const endBtns=inSer?(last?`<button class="btn" data-go="bilan">Voir le bilan de la série</button>`:`<button class="btn" data-go="nextT">Tableau suivant →</button>`)+`<button class="btn sec" data-table="${t.id}" data-keep="1">Recommencer ce tableau</button>`
+   :`<button class="btn" data-go="tables">Autre tableau</button><button class="btn sec" data-table="${t.id}">Recommencer</button>`;
+ app.innerHTML=`<div class="top"><button data-go="${inSer?'stopSer':'tables'}" aria-label="Retour">←</button><div class="bar"><i style="width:${done/n*100}%"></i></div><span class="mut">${done}/${n}</span></div>
+ ${inSer?`<div class="qn" style="color:var(--y);font-weight:800;font-size:13px;letter-spacing:.06em">SÉRIE · TABLEAU ${SER.k+1}/${SER.ids.length}</div>`:''}
+ <div class="mut">${esc(t.code)} · ${esc(CHN[t.d].n)}</div><h1 style="font-size:21px">${esc(t.title)}</h1>
+ <div class="seg"><button class="${hideLeft?'':'on'}" data-side="r">Cacher les réponses</button><button class="${hideLeft?'on':''}" data-side="l">Cacher la 1re colonne</button></div>
+ ${done===n?`<div class="trow ${good===n?'ok':''}"><div class="sum">${good}/${n}</div><div class="mut">${good===n?'Tableau su : il reviendra plus tard.':'Relis les lignes en rouge : ce tableau reviendra vite.'}</div>${endBtns}</div>`:''}
+ ${t.rows.map((r,i)=>{const op=T.open[i],mk=T.mark[i];
+   const cell=(v,h)=>h&&!op?'<span class="hid"></span>':esc(v||'—');
+   const keyHidden=hideLeft;
+   return `<div class="trow ${mk===true?'ok':mk===false?'ko':''}" data-row="${i}">
+   <div class="k">${keyHidden?(t.head[0]?`<span class="mut" style="font-weight:600;font-size:13px">${esc(t.head[0])} : </span>`:'')+cell(r[0],true):esc(r[0]||'—')}</div>
+   ${r.slice(1).map((v,j)=>`<div class="fld"><span class="l">${esc(t.head[j+1]||'')}</span><span class="v">${cell(v,!keyHidden)}</span></div>`).join('')}
+   ${op&&mk===undefined?`<div class="rb"><button class="r0" data-mark="0" data-i="${i}">Raté</button><button class="r2" data-mark="1" data-i="${i}">Su</button></div>`:''}
+   </div>`}).join('')}
+ ${done===n&&inSer?endBtns:''}
+ <p class="note">Touche une ligne pour la découvrir.</p>`;
+}
+function markRow(i,ok){
+ T.mark[i]=ok;const t=T.t,n=t.rows.length,done=Object.keys(T.mark).length===n;
+ if(done){const good=Object.values(T.mark).filter(Boolean).length;
+  grade('t',t.id,good===n?2:good>=n*0.7?1:0);S.t[t.id].best=good;save();
+  if(SER&&SER.ids[SER.k]===t.id)SER.res[SER.k]={id:t.id,good,n}}
+ drawTable();
+ if(done){scrollTo({top:0,behavior:'smooth'});return}
+ const nx=[...document.querySelectorAll('.trow[data-row]')].find(el=>T.mark[+el.dataset.row]===undefined&&!T.open[+el.dataset.row]);
+ if(nx)nx.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function bilan(){
+ const res=SER.res.filter(Boolean),g=res.reduce((s,r)=>s+r.good,0),n=res.reduce((s,r)=>s+r.n,0),bad=res.filter(r=>r.good<r.n);
+ T=null;
+ app.innerHTML=`<div class="top"><button data-go="tables" aria-label="Retour">←</button><div class="mut">Bilan de la série</div></div>
+ <h1>Bilan de la série</h1>
+ <div class="trow ${bad.length?'':'ok'}"><div class="sum">${g}/${n}</div><div class="mut">lignes sues sur ${res.length} tableaux${bad.length?` · ${bad.length} tableau${bad.length>1?'x':''} à retravailler`:' · tout est su !'}</div></div>
+ <div class="tlist">${res.map(r=>{const t=TABLES.find(x=>x.id===r.id);return `<a href="#" data-table="${r.id}"><span class="dot ${r.good===r.n?'ok':'due'}"></span><span class="n">${esc(t.title)}</span><span class="x">${r.good}/${r.n}</span></a>`}).join('')}</div>
+ ${bad.length?`<button class="btn" data-series="redo">${bad.length>1?`Refaire les ${bad.length} tableaux ratés`:'Refaire le tableau raté'}</button>`:''}
+ <button class="btn ${bad.length?'sec':''}" data-series="5">Nouvelle série de 5</button>
+ <button class="btn sec" data-go="home">Accueil</button>`;
+ scrollTo(0,0);
+}
+
+/* --- évènements --- */
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-flip]')&&!e.target.closest('button')){flip();return}
+ const row=e.target.closest('[data-row]');if(row&&!e.target.closest('button')&&T){const i=+row.dataset.row;if(!T.open[i]){T.open[i]=true;drawTable()}return}
+ const b=e.target.closest('button,a');if(!b)return;
+ if(b.tagName==='A')e.preventDefault();
+ const d=b.dataset;
+ if(d.mode){if(d.mode==='t')return tableList();return startCards(d.mode)}
+ if(d.chip){S.off[d.chip]=!S.off[d.chip];save();return home()}
+ if(d.all!==undefined){[...CH.map(c=>c.k),'lex'].forEach(k=>S.off[k]=d.all==='0');save();return home()}
+ if(d.go==='home'){T=null;return home()}
+ if(d.go==='again')return startCards(M);
+ if(d.go==='cram')return startCards(M,true);
+ if(d.go==='tables'){T=null;return tableList()}
+ if(d.series)return startSeries(d.series);
+ if(d.go==='nextT'){SER.k++;return openTable(SER.ids[SER.k])}
+ if(d.go==='bilan')return bilan();
+ if(d.go==='stopSer'){if(SER.res.some(Boolean)&&confirm('Arrêter la série et voir le bilan ?'))return bilan();if(!SER.res.some(Boolean)){return tableList()}return}
+ if(d.table){if(SER&&!d.keep&&!(SER.ids[SER.k]===d.table))SER=null;return openTable(d.table)}
+ if(d.side){hideLeft=d.side==='l';T.open={};T.mark={};return drawTable()}
+ if(d.mark!==undefined)return markRow(+d.i,d.mark==='1');
+ if(d.r!==undefined){if(flipped||checked!==null)rate(+d.r);return}
+});
+document.addEventListener('keydown',e=>{if(!Q.length||!$('rate'))return;
+ if((e.key===' '||e.key==='Enter')&&!$('in')){e.preventDefault();flip()}
+ else if((flipped||checked!==null)&&'123'.includes(e.key)&&!(document.activeElement&&document.activeElement.id==='in'&&checked===null)){const r=$('rate').classList.contains('two')?(e.key==='1'?0:2):+e.key-1;rate(r)}
+ else if(checked!==null&&e.key==='Enter'){e.preventDefault();rate(checked?2:0)}
+});
+home();
+}
+</script>
+<script src="../retour.js"></script>
+</body>
+</html>
