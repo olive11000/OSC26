@@ -256,7 +256,7 @@ const active=()=>CARDS.filter(c=>!S.off[c.d]);
 const dueCards=()=>active().filter(c=>st(c.id)&&st(c.id).due<=Date.now());
 const newCards=()=>active().filter(c=>!st(c.id)).sort((a,b)=>a.rk-b.rk);
 const $=id=>document.getElementById(id);const app=$('app');
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/ ([?:;!])/g,'&nbsp;$1');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/ ([?:;!»])/g,'&nbsp;$1').replace(/« /g,'«&nbsp;');
 
 function home(){
  q=[];
@@ -276,7 +276,7 @@ function show(){
  if(i>=q.length)return end();
  const c=q[i];flipped=false;
  app.innerHTML=`<div class="top"><button data-go="home">✕</button><div class="bar"><i style="width:${i/q.length*100}%"></i></div><span class="mut">${i+1}/${q.length}</span></div>
- <div class="stage"><div class="card" id="card" data-flip="1"><div class="cat">${esc(D[c.d]).toUpperCase()}${st(c.id)?'':' · NOUVELLE'}</div><div class="front">${esc(c.fr)}</div>
+ <div class="stage"><div class="card" id="card" data-flip="1"><div class="cat">${esc(D[c.d].toUpperCase())}${st(c.id)?'':' · NOUVELLE'}</div><div class="front">${esc(c.fr)}</div>
  <div id="bk"></div><div class="tap" id="tap">Réponds dans ta tête, puis touche la carte</div></div></div>
  <div class="rate" id="rate" style="visibility:hidden"><button class="r0" data-r="0">Raté<small>revient vite</small></button><button class="r1" data-r="1">Hésité<small>revient demain</small></button><button class="r2" data-r="2">Su<small>revient plus tard</small></button></div>`;
 }

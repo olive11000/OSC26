@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Flashcards Facteurs humains</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rapide, une carte à la fois, comme un carnet de bord de poche
+   IDEA: des cartes de facteurs humains qu'on retourne, comme des fiches plastifiées de cockpit
+   PICTURE: la carte au centre, grande, qui se retourne
+   COLOUR and TYPE: fond nuit, carte claire, bleu tour, jaune piège ; Archivo large
+   LAYOUT: accueil = paquets + séance ; séance = carte + 3 boutons de note */
+:root{color-scheme:dark;--bg:#0b0f17;--panel:#141b28;--line:#273247;--ink:#eef2f8;--mut:#8b97ab;--y:#ffd23f;--ok:#3ddc84;--ko:#ff5c72;--b:#5b8cff;--o:#ffa24c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:600px;margin:0 auto;padding:14px 14px max(16px,env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+h1{font-size:30px;line-height:1.05;margin:2px 0 4px;font-weight:800;font-stretch:115%}
+.mut{color:var(--mut);font-size:14px}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.big{font-size:42px;font-weight:800;font-stretch:115%;color:var(--y);line-height:1}
+.btn{border:none;border-radius:14px;background:var(--y);color:#111;font:800 18px Archivo,sans-serif;min-height:56px;padding:0 18px;width:100%;margin-top:10px;cursor:pointer}
+.btn.sec{background:var(--panel);color:var(--ink);font-weight:700;font-size:16px;border:1px solid var(--line)}
+.seg{display:flex;gap:6px;margin-top:10px}
+.seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
+.seg button.on{background:var(--b);border-color:var(--b)}
+.deck{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel);margin:6px 0;border:1px solid var(--line);width:100%;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.deck .n{flex:1;font-weight:600}
+.deck.off{opacity:.45}
+.pb{width:90px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--ok)}
+.top{display:flex;align-items:center;gap:10px}
+.top button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px;font:600 14px Archivo,sans-serif}
+.bar{flex:1;height:6px;background:var(--panel);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--y)}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;padding:16px 0}
+.card{background:#f4f6fb;color:#0d1320;border-radius:20px;padding:26px 22px;min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 18px 40px -20px #000}
+.card .cat{font-size:12px;font-weight:800;color:#1f4fd1;letter-spacing:.03em}
+.card .front{font-size:clamp(20px,5.4vw,26px);font-weight:700;line-height:1.3}
+.card .back{font-size:clamp(17px,4.6vw,21px);font-weight:700;color:#0a5c2d;line-height:1.4;border-top:2px solid #d6dbe6;padding-top:12px}
+.card .note{font-size:15px;color:#5a4300;background:#fff1c2;border-radius:10px;padding:8px 10px}
+.card .tap{font-size:14px;color:#6b7690;margin-top:auto}
+.say{align-self:flex-start;border:none;border-radius:999px;background:#1f4fd1;color:#fff;font:700 14px Archivo,sans-serif;padding:8px 14px;cursor:pointer}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rate button{border:none;border-radius:14px;min-height:62px;font:800 16px Archivo,sans-serif;cursor:pointer;color:#111}
+.r0{background:var(--ko)}.r1{background:var(--o)}.r2{background:var(--ok)}
+.rate small{display:block;font-weight:600;font-size:12px;opacity:.75}
+.sum div{padding:8px 0;border-bottom:1px solid var(--line)}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+/* [paquet, question, réponse, piège] */
+const D={tp1:'Le TP1 : les 10 questions',baro:'Pressions et barotraumatismes',hypo:'Hypoxie et hyperventilation',vis:'Vision et illusions',acc:'Accélérations (G)',plong:'Plongée',circ:'Rythme circadien'};
+const C=[
+["tp1","Quelles parties du corps peuvent subir des barotraumatismes en descente, et pourquoi ?","L'oreille moyenne (otite barotraumatique) et les sinus. En descente, la pression extérieure augmente et dépasse celle des cavités. La trompe d'Eustache s'écrase et fait clapet : il faut l'ouvrir activement (Valsalva, déglutition). Pour les sinus, une muqueuse enflammée bouche l'orifice."],
+["tp1","Vous allez vous poser sur une piste plus étroite que la normale : quels sont les risques ?","Illusion d'être trop haut. Le pilote corrige en passant sous le plan de descente : approche trop basse, arrondi trop bas ou trop tard, risque d'atterrir court (avant le seuil) ou dur.","La copie a eu 0/2 avec « overshooter » : c'est la piste plus LARGE qui fait overshooter"],
+["tp1","Comment contrer une hyperventilation ?","Ralentir volontairement la fréquence et l'amplitude respiratoires, parler à voix haute, éventuellement respirer dans un sac pour récupérer son CO2. En vol au-dessus de 10 000 ft, dans le doute, traiter comme une hypoxie : 100 % O2.","Le sac en papier seul n'a valu que 1/2 sur la copie"],
+["tp1","Dans quelles conditions peut-on subir des illusions sensorielles, et avec quel instrument s'en sortir ?","Dès que les repères visuels extérieurs disparaissent : nuages, nuit, mauvaise visibilité, survol de mer, désert ou neige, mouvements de tête en virage. On s'en sort avec l'horizon artificiel, en faisant confiance aux instruments."],
+["tp1","Deux premières actions réflexes en cas de problème de pressurisation ?","1. Mettre le masque à oxygène (100 % O2). 2. Descente d'urgence vers 10 000 ft, ou vers l'altitude de sécurité si elle est plus haute."],
+["tp1","À quoi sert la vision centrale de l'œil, et par quelles cellules est-elle assurée ?","Par les cônes, concentrés dans la fovéa. Elle sert à voir de jour, les couleurs (bleu, vert, rouge), les détails (acuité maximale) et les reliefs."],
+["tp1","Citez 3 symptômes de l'hypoxie.","Maux de tête, malaise ou fatigue ; picotements dans les mains et les lèvres, vertiges ; troubles de la vision, euphorie, troubles du jugement, cyanose (lèvres et ongles bleus)."],
+["tp1","Aux commandes d'un Mirage 2000, vous avez un voile gris : que faire ?","1. Manœuvre anti-G : contracter jambes, fessiers et abdominaux, avec une respiration bloquée par à-coups. 2. Sortir de la manœuvre à fort facteur de charge (relâcher le manche) si c'est possible, pour éviter le voile noir puis la perte de connaissance."],
+["tp1","Quelle durée attendre pour voler après une plongée, et pour éviter quel problème ?","Au moins 12 h après une plongée simple à l'air comprimé (sans palier), 24 h après une plongée profonde ou avec paliers. Pour éviter la maladie de décompression (bulles d'azote).","La copie (2/2) écrit « < 10 m : 24 h » : vérifie la diapo de ton cours"],
+["tp1","Comment s'appelle le rythme qui affecte notre vigilance chaque jour ? Le dessiner.","Le rythme circadien (environ 24 h). Courbe : pic vers 10 h, creux vers 14 h, 2e pic vers 17-18 h, creux le plus bas vers 4 h du matin."],
+
+["baro","Quelle loi explique les barotraumatismes ?","La loi de Boyle-Mariotte : P × V = constante. Quand la pression baisse, le volume d'un gaz enfermé augmente, et inversement."],
+["baro","En descente, quelle pression est la plus forte : l'extérieur ou les cavités du corps ?","L'extérieur : la pression extérieure devient supérieure à celle des cavités."],
+["baro","Pourquoi l'oreille souffre-t-elle surtout en descente ?","La trompe d'Eustache s'écrase sous la surpression extérieure et fait clapet : l'air ne rentre pas tout seul, il faut l'ouvrir activement."],
+["baro","Comment équilibrer ses oreilles en descente ?","Manœuvre de Valsalva, déglutition, bâillement."],
+["baro","Pourquoi un sinus peut-il se bloquer ?","Un rhume fait gonfler la muqueuse, qui bouche l'orifice du sinus : l'air ne peut plus entrer."],
+["baro","Nom des barotraumatismes de l'oreille et des sinus ?","Otite barotraumatique et sinusite barotraumatique."],
+["baro","Perte de pressurisation : pourquoi descendre vers 10 000 ft ?","C'est une altitude où l'on peut respirer sans apport d'oxygène."],
+["baro","Perte de pressurisation : quand s'arrêter plus haut que 10 000 ft ?","Quand l'altitude de sécurité (MSA) est plus haute : on descend jusqu'à elle."],
+["baro","Perte de pressurisation : réglage du masque, et quoi d'autre ?","100 % O2 (en surpression), puis établir la communication à l'interphone."],
+
+["hypo","Que corrige-t-on en contrôlant sa respiration lors d'une hyperventilation ?","L'hypocapnie (trop peu de CO2 dans le sang) : on rétablit le pH sanguin."],
+["hypo","Pourquoi respirer dans un sac en papier lors d'une hyperventilation ?","Pour réinhaler son propre CO2."],
+["hypo","Quel rythme pour ralentir sa respiration ?","Environ une inspiration toutes les 6 à 7 secondes, ou une apnée de 20 secondes."],
+["hypo","Hypoxie ou hyperventilation au-dessus de 10 000 ft : que faire dans le doute ?","Les symptômes se ressemblent : on traite d'abord comme une hypoxie (100 % O2, masque serré) tout en contrôlant sa respiration."],
+["hypo","Hypoxie : premiers effets sur la vision ?","Baisse de la vision de nuit et des contrastes, puis rétrécissement du champ visuel."],
+["hypo","Qu'est-ce que la cyanose ?","Le bleuissement des lèvres et des ongles, signe d'hypoxie."],
+["hypo","Qu'est-ce que les paresthésies ?","Des picotements (mains, pieds, lèvres)."],
+["hypo","Pourquoi l'euphorie est-elle dangereuse en hypoxie ?","Elle altère le jugement : le pilote ne se rend pas compte qu'il est en hypoxie."],
+
+["vis","Combien de cônes, et où sont-ils ?","5 à 7 millions, concentrés au centre de la rétine, dans la fovéa."],
+["vis","Comment s'appelle la vision de jour ?","La vision photopique, assurée par les cônes."],
+["vis","Quelles couleurs les cônes perçoivent-ils ?","Bleu, vert, rouge."],
+["vis","Quelles cellules assurent la vision de nuit et la vision périphérique ?","Les bâtonnets.","Pas dans le corrigé du TP1"],
+["vis","Piste plus étroite que la normale : quelle illusion ?","Impression d'être trop haut, ou plus loin du seuil."],
+["vis","Piste plus étroite : que fait le pilote, et quel risque ?","Il passe sous le plan : approche trop basse, arrondi trop tard, atterrissage court ou dur."],
+["vis","Piste plus large que la normale : quelle illusion et quel risque ?","Impression d'être trop bas : le pilote reste trop haut et risque de dépasser son point d'aboutissement (overshoot).","On inverse souvent étroite et large"],
+["vis","Citez 4 situations qui favorisent les illusions sensorielles.","Vol dans les nuages, nuit noire, mauvaise visibilité (brume, pluie, neige), survol de mer calme, de désert ou de neige."],
+["vis","Quel mouvement en virage favorise les illusions ?","Un mouvement brusque de la tête pendant une accélération en virage (effet de Coriolis)."],
+["vis","Quel instrument sert de référence contre les illusions ?","L'horizon artificiel (ADI ou PFD)."],
+["vis","Règle d'or face à une illusion ?","Croire ses instruments et garder un circuit visuel croisé (cross-check)."],
+
+["acc","Que signifie +Gz ?","Une accélération dirigée de la tête vers les pieds : le sang descend vers les jambes et quitte le cerveau et les yeux."],
+["acc","Dans quel ordre arrivent les symptômes quand les G augmentent ?","Voile gris, puis voile noir, puis perte de connaissance (G-LOC)."],
+["acc","Voile noir et G-LOC : à partir de combien de G ?","Environ +5 Gz pour le voile noir et +5,5 Gz pour la perte de connaissance, sans protection.","Valeurs du corrigé : ordre de grandeur, varie selon la personne"],
+["acc","Qu'est-ce que la manœuvre anti-G (AGSM) ?","Contracter fortement jambes, fessiers et abdominaux, avec une respiration bloquée et relâchée par à-coups toutes les 3 secondes."],
+["acc","Que signifie G-LOC ?","G-induced Loss Of Consciousness : perte de connaissance due aux G."],
+["acc","Après un voile gris, pourquoi relâcher le manche ?","Pour réduire les G et éviter le voile noir puis la perte de connaissance."],
+
+["plong","Délai avant de voler après une plongée simple à l'air comprimé ?","Au moins 12 h."],
+["plong","Délai avant de voler après une plongée profonde ou avec paliers ?","Au moins 24 h.","La copie (2/2) écrit « < 10 m : 24 h » : vérifie la diapo de ton cours"],
+["plong","Quel problème ces délais évitent-ils ?","La maladie de décompression (DCS)."],
+["plong","Quelle est la cause de la maladie de décompression ?","Des bulles d'azote se forment dans le corps quand la pression ambiante baisse, en montée."],
+["plong","Quelle loi explique la maladie de décompression ?","La loi de Henry : la quantité de gaz dissous dans un liquide dépend de la pression."],
+["plong","Bends, chokes, staggers : c'est quoi ?","Les formes de la maladie de décompression. Bends : articulations. Chokes : poumons. Staggers : système nerveux."],
+
+["circ","Qu'est-ce que le rythme circadien ?","L'horloge biologique d'environ 24 h qui fait varier la vigilance au cours de la journée."],
+["circ","À quelle heure la vigilance est-elle la plus basse ?","Vers 4 h à 6 h du matin, au minimum de la température du corps."],
+["circ","À quelles heures sont les deux pics de vigilance ?","Vers 10 h et vers 17-18 h."],
+["circ","Creux de l'après-midi : quand, et à quoi est-il propice ?","Vers 14 h, après le repas : propice à une sieste de 20 à 30 min."],
+["circ","Quand le risque d'erreur et de somnolence est-il maximal ?","Au creux de 4 h à 6 h du matin."],
+];
+const CARDS=[];{const cnt={};C.forEach(([d,fr,en,note])=>{cnt[d]=(cnt[d]||0)+1;CARDS.push({id:d+'-'+cnt[d],d,fr,en,note,rk:cnt[d]})})}
+
+/* ===== état ===== */
+const DAY=864e5,INT=[0,1,3,7,14,30],KEY='flash_fh1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+S.cards=S.cards||{};S.off=S.off||{};
+let canSave=true;try{localStorage.setItem(KEY+'_t','1');canSave=localStorage.getItem(KEY+'_t')==='1'}catch(e){canSave=false}
+const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}};
+const st=id=>S.cards[id];
+const active=()=>CARDS.filter(c=>!S.off[c.d]);
+const dueCards=()=>active().filter(c=>st(c.id)&&st(c.id).due<=Date.now());
+const newCards=()=>active().filter(c=>!st(c.id)).sort((a,b)=>a.rk-b.rk);
+const $=id=>document.getElementById(id);const app=$('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/ ([?:;!»])/g,'&nbsp;$1').replace(/« /g,'«&nbsp;');
+
+function home(){
+ q=[];
+ const due=dueCards().length,nw=newCards().length,known=CARDS.filter(c=>st(c.id)&&st(c.id).box>=3).length,seen=CARDS.filter(c=>st(c.id)).length;
+ const when=S.last?new Date(S.last).toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'}):null;
+ app.innerHTML=`<h1>Flashcards Facteurs humains</h1><div class="mut">${CARDS.length} cartes tirées du TP1 de FH et de son corrigé : barotraumatismes, hypoxie, vision, illusions, G, plongée, rythme circadien. Réponds dans ta tête, retourne la carte, puis note-toi honnêtement.</div>
+ ${canSave?'':'<div class="hero" style="border-color:var(--ko);color:var(--ko)">⚠ Ton navigateur bloque l\'enregistrement (navigation privée ou navigateur intégré à une app). Ouvre ce lien dans Safari, hors navigation privée.</div>'}<div class="hero"><div style="display:flex;gap:14px;align-items:center"><div class="big">${seen}</div><div class="mut">cartes déjà vues, dont ${known} bien sues (3 réussites espacées)<br>${due} à revoir maintenant · ${nw} nouvelles${when?'<br>Progression enregistrée : '+when:''}</div></div>
+ <button class="btn" data-go="ses">${due?`Réviser (${Math.min(due,30)} + ${Math.min(nw,10)} nouvelles)`:nw?`Apprendre ${Math.min(nw,15)} nouvelles cartes`:'Tout est à jour'}</button></div>
+ <div class="mut" style="margin:6px 0">Paquets (touche pour activer ou désactiver) :</div>
+ ${Object.entries(D).map(([k,n])=>{const cs=CARDS.filter(c=>c.d===k),kn=cs.filter(c=>st(c.id)&&st(c.id).box>=3).length,sn=cs.filter(c=>st(c.id)).length;return `<button class="deck ${S.off[k]?'off':''}" data-deck="${k}"><span class="n">${n}</span><span class="mut">${sn}/${cs.length} vues</span><span class="pb" style="position:relative"><i style="position:absolute;width:${sn/cs.length*100}%;background:var(--y)"></i><i style="position:absolute;width:${kn/cs.length*100}%"></i></span></button>`}).join('')}
+ <button class="btn sec" data-go="cram">Tout passer en revue (sans planning)</button>`;
+}
+let q=[],i=0,flipped=false,res={0:0,1:0,2:0},cram=false;
+function startSes(all){cram=!!all;const d=dueCards().sort((a,b)=>st(a.id).due-st(b.id).due).slice(0,30);
+ const n=newCards().slice(0,d.length?10:15);q=all?active().sort(()=>Math.random()-.5):[...d,...n].sort(()=>Math.random()-.5);i=0;res={0:0,1:0,2:0};if(!q.length)return home();show()}
+function show(){
+ if(i>=q.length)return end();
+ const c=q[i];flipped=false;
+ app.innerHTML=`<div class="top"><button data-go="home">✕</button><div class="bar"><i style="width:${i/q.length*100}%"></i></div><span class="mut">${i+1}/${q.length}</span></div>
+ <div class="stage"><div class="card" id="card" data-flip="1"><div class="cat">${esc(D[c.d].toUpperCase())}${st(c.id)?'':' · NOUVELLE'}</div><div class="front">${esc(c.fr)}</div>
+ <div id="bk"></div><div class="tap" id="tap">Réponds dans ta tête, puis touche la carte</div></div></div>
+ <div class="rate" id="rate" style="visibility:hidden"><button class="r0" data-r="0">Raté<small>revient vite</small></button><button class="r1" data-r="1">Hésité<small>revient demain</small></button><button class="r2" data-r="2">Su<small>revient plus tard</small></button></div>`;
+}
+function flip(){if(flipped)return;flipped=true;const c=q[i];
+ $('bk').innerHTML=`<div class="back">${esc(c.en)}</div>${c.note?`<div class="note">⚠ ${esc(c.note)}</div>`:''}`;
+ $('tap').textContent='';$('rate').style.visibility='visible'}
+function rate(r){const c=q[i];res[r]++;
+ if(!cram||st(c.id)){const s=st(c.id)||{box:0,due:0};
+  if(r===0){s.box=0;s.due=Date.now();q.push(c)}else if(r===1){s.box=Math.max(1,s.box);s.due=Date.now()+DAY}else{s.box=Math.min(5,s.box+1);s.due=Date.now()+INT[s.box]*DAY}
+  S.cards[c.id]=s;save()}
+ else if(r===0)q.push(c);
+ i++;show()}
+function end(){q=[];app.innerHTML=`<h1>Séance terminée</h1><div class="hero"><div class="big">${res[2]}</div><div class="mut">sues · ${res[1]} hésitées · ${res[0]} ratées (déjà revues)</div></div>
+ <p class="mut">Les cartes ratées reviennent dès la prochaine séance, les cartes sues de plus en plus tard (1, 3, 7, 14 puis 30 jours).</p>
+ <button class="btn" data-go="ses">Encore une séance</button><button class="btn sec" data-go="home">Accueil</button>`}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-flip]')){flip();return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go==='home')return home();if(b.dataset.go==='ses')return startSes(false);if(b.dataset.go==='cram')return startSes(true);
+ if(b.dataset.deck){const k=b.dataset.deck;S.off[k]=!S.off[k];save();return home()}
+ if(b.dataset.r){if(flipped)rate(+b.dataset.r);return}
+});
+document.addEventListener('keydown',e=>{if(!q.length||!$('card'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}else if(flipped&&'123'.includes(e.key))rate(+e.key-1)});
+home();
+}
+</script>
+</body>
+</html>
