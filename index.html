@@ -113,6 +113,7 @@ const SUBJ=[
  {k:'sb',e:'🎛️',n:'Systèmes de bord (SB)',apps:[],
   fiches:[['SB — Questions du contrôle de vendredi','FYcwocUuB9GCAu5LTXSgnR','f'],['SB · Les 22 questions en vidéo','NRDVcv2w2nUywjnKm9xZ4y','v'],['SB · QCM du contrôle de vendredi','4Tt4ud53aRyRSBG8eAeujy','x'],['SB · Instruments de bord','EhcnP71aLwyH5QTj6eoV8H','x'],['Fiche SB — Systèmes de bord (contrôle 27/11)','TZwjdd3SeTKqvAYb4gMwjZ','f'],['Fiches SB total','We88kEVjm27ELdg6ke17Ts','f'],['Fiche 022 – Gyroscopes, AHRS, INS','PmBrY1C6utVqM3Xnd9e54c','f'],['Instruments — Fiche','C7J9JernjVbdFzYHCHBTSh','f'],['SR20 Électricité – Protections et pannes','SsV895EuhDw7bJBt4yykac','s']]},
  {k:'da',e:'⚖️',n:'Droit aérien',apps:[
+   ['Par cœur DA','par-coeur-da/','Cartes, chiffres, sigles et tableaux à trous','da_coeur_v1'],
    ['Mission DA','droit-aerien/','Le cours de droit aérien en jeu',null]],
   fiches:[['Fiches DA — Droit aérien','LNXHXaN3wVnZS7CgBWZpDZ','f'],['Droit aérien · Bloc 1','1JSvWz3E9txKPGBpCkmdLy','x'],['Droit aérien · Bloc 2','NYk9VqYCpDJGxgZ4fRcRAq','x'],['Droit aérien · Bloc 3','1t6r4ikLk2rME9LHjTEPqd','x'],['Droit aérien · Bloc 4','AkmXdgqFUaEdoxPRkPW8fj','x'],['Fiche 010 – Droit aérien et espaces','EKs5XCY7YqcdvmvNCrQP1r','f'],['Règles de l\'air — Fiche','5PDAy2D7uDdSY4sG7o3Gx7','f'],['Droit aérien — Fiche','XSL84Q2MaebPfJ3rCJkGRj','f']]},
  {k:'mvl',e:'✈️',n:'Mécanique du vol (MVL)',apps:[],
@@ -133,6 +134,7 @@ function badge(key){
   if(!s)return '<span class="badge">Pas commencé</span>';
   if(key==='nav'){const e=(s.err||[]).length;return e?`<span class="badge due">${e} au cahier d'erreurs</span>`:`<span class="badge ok">${Math.round(s.xp||0)} XP</span>`}
   if(key==='parcours')return '<span class="badge ok">En cours</span>';
+  if(key==='da_coeur_v1'){const now=Date.now();let d=0,n=0;['c','n','s','t'].forEach(m=>Object.values(s[m]||{}).forEach(c=>{n++;if(c.due<=now)d++}));return !n?'<span class="badge">Pas commencé</span>':d?`<span class="badge due">${d} à revoir</span>`:`<span class="badge ok">À jour · ${n} vues</span>`}
   if(key==='fh_test_v1'){if(s.cur)return '<span class="badge due">Copie en cours</span>';const h=(s.hist||[]).slice(-1)[0];return h?`<span class="badge ${h.s>=14?'ok':'due'}">Dernière note : ${String(h.s).replace('.',',')}/20</span>`:'<span class="badge">Pas commencé</span>'}
   const cs=Object.values(s.cards||{}),now=Date.now(),due=cs.filter(c=>c.due<=now).length;
   if(!cs.length)return '<span class="badge">Pas commencé</span>';
