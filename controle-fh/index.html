@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<script src="../gate.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Contrôle blanc FH</title>
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0b0f17">
+<style>
+:root{color-scheme:dark;--bg:#0b0f17;--panel:#141b28;--panel2:#1a2333;--line:#273247;--ink:#eef2f8;--mut:#8b97ab;--y:#ffd23f;--ok:#3ddc84;--ko:#ff5c72;--o:#ffa24c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 16px)}
+main{max-width:760px;margin:0 auto}
+h1{font-size:24px;margin:4px 0 6px;line-height:1.15}
+h2{font-size:18px;margin:22px 0 10px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.btn{display:block;width:100%;padding:15px;border-radius:13px;border:0;background:var(--y);color:#111;font-weight:800;font-size:17px;margin-top:10px;text-align:center}
+.btn.sec{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4}
+.row2{display:flex;gap:10px}.row2>*{flex:1}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top button{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;width:40px;height:40px;font-size:16px}
+.bar{flex:1;height:8px;background:var(--panel2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--y)}
+.chrono{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px;min-width:46px;text-align:right}
+.qn{color:var(--y);font-weight:800;font-size:13px;letter-spacing:.06em}
+.qt{font-size:19px;font-weight:700;margin:6px 0 12px;line-height:1.3}
+textarea{width:100%;min-height:170px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;font-family:inherit;font-size:16px;line-height:1.45;resize:vertical;outline:none}
+textarea:focus{border-color:var(--y)}
+input[type=text]{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;font-size:16px;outline:none}
+.draw{position:relative;margin-top:10px}
+canvas{width:100%;height:auto;display:block;border-radius:12px;background:#0f1522;border:1px solid var(--line);touch-action:none}
+.small{font-size:13px}
+.score{font-size:54px;font-weight:900;color:var(--y);line-height:1}
+.pts{float:right;font-weight:800;font-size:15px;padding:3px 10px;border-radius:999px;background:var(--panel2)}
+.pts.full{background:rgba(61,220,132,.15);color:var(--ok)}.pts.zero{background:rgba(255,92,114,.15);color:var(--ko)}.pts.part{background:rgba(255,162,76,.15);color:var(--o)}
+.ans{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;font-size:15px}
+.ans.empty{color:var(--mut);font-style:italic}
+.kp{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.kp input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ok)}
+.kp .v{margin-left:auto;color:var(--mut);font-size:13px;flex:none}
+.rep{margin-top:10px;padding:10px 12px;border-left:3px solid var(--ok);background:rgba(61,220,132,.06);border-radius:0 10px 10px 0;font-size:15px}
+.trap{margin-top:8px;padding:9px 12px;border-radius:10px;background:#fff5cc;color:#4a3b00;font-size:14px;font-weight:600}
+.hist{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+/* Les 10 questions du TP1 FH (06/02/2026), 2 points chacune.
+   pts : [élément attendu, points, mots-clés (sans accents) pour cocher automatiquement — null = à cocher soi-même] */
+const Q=[
+{q:"Quelles parties du corps peuvent subir des barotraumatismes en descente et pourquoi ?",
+ pts:[["Les oreilles (otite barotraumatique)",.5,/oreil|otite|tympan/],["Les sinus",.5,/sinus/],["En descente, la pression extérieure augmente et dépasse celle des cavités",.5,/pression|boyle|mariotte/],["La trompe d'Eustache fait clapet (il faut l'ouvrir) ; un rhume bouche l'orifice du sinus",.5,/eustache|trompe|clapet|rhume|muqueuse|valsalva|deglut/]],
+ rep:"L'oreille moyenne (otite barotraumatique) et les sinus. En descente, la pression extérieure augmente et dépasse celle des cavités. La trompe d'Eustache s'écrase et fait clapet : il faut l'ouvrir activement (Valsalva, déglutition). Pour les sinus, une muqueuse enflammée (rhume) bouche l'orifice."},
+{q:"Vous allez vous poser sur une piste plus étroite que la normale, quels sont les risques ?",
+ pts:[["Illusion d'être trop haut (ou plus loin du seuil)",1,/haut|loin/],["Le pilote passe sous le plan : approche trop basse, arrondi trop tard, atterrissage court (avant le seuil) ou dur",1,/trop bas|sous le plan|court|undershoot|avant (le )?seuil|arrondi|dur|percut/]],
+ rep:"Une piste plus étroite donne l'illusion d'être trop haut. Pour corriger, le pilote passe sous le plan de descente : approche trop basse, arrondi trop bas ou trop tard, risque d'atterrir court (avant le seuil) ou dur.",
+ trap:"« Overshooter la piste » a valu 0/2 sur la copie : c'est la piste plus LARGE qui donne l'illusion d'être trop bas et fait overshooter."},
+{q:"Comment contrer une hyperventilation ?",
+ pts:[["Ralentir volontairement sa respiration (fréquence et amplitude)",1,/ralenti|lent|calme|doucement|frequence|amplitude|apnee|control/],["Respirer dans un sac pour récupérer son CO2, ou parler à voix haute",1,/sac|co2|co 2|parl|voix/]],
+ rep:"Ralentir volontairement la fréquence et l'amplitude respiratoires (une inspiration toutes les 6 à 7 s), parler à voix haute, éventuellement respirer dans un sac pour récupérer son CO2. En vol au-dessus de 10 000 ft, les symptômes ressemblent à ceux de l'hypoxie : dans le doute, on traite d'abord comme une hypoxie (100 % O2).",
+ trap:"Le sac en papier seul n'a valu que 1/2 sur la copie. Pour être complet, ajoute la règle en vol : dans le doute, 100 % O2 comme pour une hypoxie."},
+{q:"Dans quelles conditions peut-on subir des illusions sensorielles et avec quel instrument peut-on s'en sortir ?",
+ pts:[["Quand les repères visuels extérieurs disparaissent : nuages, nuit, mauvaise visibilité (mer, désert, neige, mouvements de tête en virage)",1,/nuage|imc|nuit|visibilit|brouillard|brume|repere|mer|desert|neige/],["L'horizon artificiel, en faisant confiance aux instruments",1,/horizon|adi|pfd/]],
+ rep:"Dès que les repères visuels extérieurs disparaissent ou se dégradent : vol dans les nuages, nuit, mauvaise visibilité, survol de mer calme, de désert ou de neige, mouvements de tête en virage. On s'en sort avec l'horizon artificiel, en croyant ses instruments et en gardant un circuit visuel croisé."},
+{q:"Deux premières actions réflexes en cas de problèmes de pressurisation :",
+ pts:[["Mettre le masque à oxygène (100 % O2)",1,/masque|oxyg|o2/],["Descente d'urgence vers 10 000 ft (ou l'altitude de sécurité si elle est plus haute)",1,/descen|10 ?000|fl ?100|msa/]],
+ rep:"1. Mettre le masque à oxygène (100 % O2, en surpression). 2. Descente d'urgence vers 10 000 ft, altitude où l'on respire sans oxygène, ou vers l'altitude de sécurité si elle est plus haute."},
+{q:"À quoi sert la vision centrale de l'œil et par quelles cellules est-elle assurée ?",
+ pts:[["Les cônes (dans la fovéa)",1,/cone|fovea/],["Vision de jour, des couleurs et des détails (acuité maximale), reliefs",1,/jour|couleur|detail|acuit|relief|net|precis/]],
+ rep:"Elle est assurée par les cônes, concentrés au centre de la rétine (la fovéa). Elle sert à la vision de jour, à la vision des couleurs (bleu, vert, rouge), à voir les détails (acuité maximale) et les reliefs."},
+{q:"Citez 3 symptômes de l'hypoxie.",
+ sym:[["Maux de tête",/tete|cephal|migraine/],["Malaise",/malaise/],["Fatigue, somnolence",/fatigu|somnol|endorm/],["Picotements (mains, lèvres)",/picot|fourmi|paresth/],["Vertiges",/vertig|etourdi/],["Troubles de la vision",/vision|visuel|vue|voir/],["Euphorie",/euphor/],["Troubles du jugement, confusion",/jugement|confus|concentr|reflex/],["Cyanose (lèvres, ongles bleus)",/cyanose|bleu/]],
+ rep:"Par exemple : maux de tête, malaise ou fatigue ; picotements dans les mains et les lèvres, vertiges ; troubles de la vision (vision de nuit en premier), euphorie, troubles du jugement, cyanose."},
+{q:"Vous êtes aux commandes d'un Mirage 2000, vous avez un voile gris, que faire ?",
+ pts:[["Manœuvre anti-G : contracter jambes, fessiers, abdominaux + respiration bloquée par à-coups",1,/anti.?g|agsm|contract|muscl|respir/],["Sortir de la manœuvre à fort facteur de charge (relâcher le manche) si possible",1,/sortir|relach|reduire|diminu|facteur|moins de g|manche/]],
+ rep:"1. Manœuvre anti-G : contracter fortement jambes, fessiers et abdominaux, avec une respiration bloquée et relâchée par à-coups. 2. Sortir de la manœuvre à fort facteur de charge (relâcher le manche) si la situation le permet, pour éviter le voile noir puis la perte de connaissance (G-LOC)."},
+{q:"Quelle durée faut-il attendre pour pouvoir voler après une plongée et pour éviter quel problème ?",
+ pts:[["12 h après une plongée simple à l'air comprimé, 24 h après une plongée profonde ou avec paliers",1,/12|24/],["Éviter la maladie de décompression (bulles d'azote)",1,/decompression|dcs|azote|bulle/]],
+ rep:"Au moins 12 h après une plongée simple à l'air comprimé (sans palier), 24 h après une plongée profonde ou avec paliers. Pour éviter la maladie de décompression (DCS) : des bulles d'azote se forment quand la pression baisse en montée.",
+ trap:"La copie notée 2/2 écrit « plongée < 10 m : 24 h ; air comprimé : 12 h ». Vérifie la diapo de ton cours."},
+{q:"Comment s'appelle le rythme qui affecte notre vigilance quotidiennement ? Le dessiner.", draw:true,
+ pts:[["Le nom : rythme circadien",1,/circadien/],["La courbe : pics vers 10 h et 17-18 h, creux vers 14 h et le plus bas vers 4 h",1,null]],
+ rep:"Le rythme circadien (horloge d'environ 24 h). La vigilance a deux pics, vers 10 h et vers 17-18 h, un creux vers 14 h (après le repas) et son minimum vers 4 h du matin (au plus bas de la température du corps)."}
+];
+
+const KEY='fh_test_v1',$=id=>document.getElementById(id),app=$('app');
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+S.hist=S.hist||[];S.last=S.last||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/ ([?:;!»])/g,'&nbsp;$1').replace(/« /g,'«&nbsp;');
+const norm=t=>(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g," ");
+const fmt=n=>(Math.round(n*10)/10).toString().replace('.',',');
+const mm=s=>{s=Math.max(0,Math.floor(s/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+let T=null,tick=null;   /* copie en cours : {ids, i, ans, draw, t0, sub} */
+
+/* ---------- accueil ---------- */
+function home(){
+ clearInterval(tick);
+ const weak=Q.map((_,i)=>i).filter(i=>S.last[i]!=null&&S.last[i]<2);
+ const cur=S.cur;
+ app.innerHTML=`<h1>Contrôle blanc FH</h1>
+ <div class="mut">Les 10 questions du TP1 de facteurs humains, notées sur 20 (2 points par question). Tu rédiges comme le jour du contrôle, puis tu compares ta copie au corrigé.</div>
+ ${cur?`<button class="btn" data-go="resume">Reprendre ma copie (question ${cur.i+1}/${cur.ids.length})</button>`:''}
+ <button class="btn ${cur?'sec':''}" data-go="full">Commencer le contrôle (10 questions)</button>
+ <div class="row2"><button class="btn sec" data-go="shuffle">Ordre mélangé</button><button class="btn sec" data-go="weak" ${weak.length?'':'disabled'}>Mes questions ratées${weak.length?' ('+weak.length+')':''}</button></div>
+ ${S.hist.length?`<h2>Mes notes</h2><div class="card">${S.hist.slice(-8).reverse().map(h=>`<div class="hist"><span>${new Date(h.d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})} · ${new Date(h.d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span><b>${fmt(h.s)}/20</b></div>`).join('')}</div>`:''}
+ <p class="note">Corrigé établi à partir de la copie notée 17/20 et du corrigé détaillé du TP1 qui circule dans la promo. Les cases sont cochées automatiquement d'après tes mots-clés : vérifie-les toi-même.</p>`;
+}
+function start(ids,sub){
+ T={ids,i:0,ans:{},draw:{},t0:Date.now(),sub:!!sub};S.cur=T;save();question();
+}
+
+/* ---------- une question ---------- */
+function question(){
+ const k=T.ids[T.i],q=Q[k],n=T.ids.length;
+ app.innerHTML=`<div class="top"><button data-go="home" aria-label="Quitter">✕</button><div class="bar"><i style="width:${T.i/n*100}%"></i></div><span class="chrono" id="ch">${mm(Date.now()-T.t0)}</span></div>
+ <div class="qn">QUESTION ${k+1} · 2 POINTS${T.sub||T.ids.join()!==Q.map((_,i)=>i).join()?` · ${T.i+1}/${n}`:''}</div>
+ <div class="qt">${esc(q.q)}</div>
+ ${q.draw?`<input type="text" id="a" placeholder="Nom du rythme…" value="${esc(T.ans[k]||'').replace(/&nbsp;/g,' ')}">
+   <div class="draw"><canvas id="cv" width="700" height="380"></canvas></div>
+   <div class="row2"><button class="btn sec" id="clr">Effacer le dessin</button></div>
+   <div class="note">Dessine au doigt la vigilance (en hauteur) au fil des heures de la journée.</div>`
+  :`<textarea id="a" placeholder="Ta réponse…">${(T.ans[k]||'').replace(/</g,'&lt;')}</textarea>`}
+ <div class="row2">${T.i?'<button class="btn sec" data-go="prev">← Précédente</button>':''}<button class="btn" data-go="next">${T.i<n-1?'Suivante →':'Rendre ma copie'}</button></div>`;
+ const a=$('a');a.addEventListener('input',()=>{T.ans[k]=a.value;save()});
+ if(!q.draw)setTimeout(()=>a.focus({preventScroll:true}),50);
+ if(q.draw)drawPad(k);
+ clearInterval(tick);tick=setInterval(()=>{const c=$('ch');if(c)c.textContent=mm(Date.now()-T.t0)},1000);
+}
+
+/* ---------- dessin de la courbe ---------- */
+const PAD={l:46,r:16,t:18,b:40},W=700,H=380;
+const X=h=>PAD.l+h/24*(W-PAD.l-PAD.r),Yv=v=>H-PAD.b-v*(H-PAD.t-PAD.b);
+function axes(c){
+ c.clearRect(0,0,W,H);c.strokeStyle='#273247';c.lineWidth=2;c.fillStyle='#8b97ab';c.font='600 20px system-ui,sans-serif';c.textAlign='center';
+ c.beginPath();c.moveTo(PAD.l,PAD.t);c.lineTo(PAD.l,H-PAD.b);c.lineTo(W-PAD.r,H-PAD.b);c.stroke();
+ for(let h=0;h<=24;h+=2){const x=X(h);c.globalAlpha=h%6?0.35:1;c.beginPath();c.moveTo(x,H-PAD.b);c.lineTo(x,H-PAD.b+(h%6?5:9));c.stroke();if(h%6===0)c.fillText(h+'h',x,H-PAD.b+28);c.globalAlpha=1}
+ c.save();c.translate(18,(H-PAD.b+PAD.t)/2);c.rotate(-Math.PI/2);c.fillText('Vigilance',0,0);c.restore();
+}
+function strokes(c,list){c.strokeStyle='#5b8cff';c.lineWidth=5;c.lineCap='round';c.lineJoin='round';
+ (list||[]).forEach(s=>{c.beginPath();s.forEach((p,j)=>j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()})}
+const REF=[[0,.42],[2,.22],[4,.1],[6,.22],[8,.6],[10,.9],[12,.72],[14,.5],[16,.75],[17.5,.86],[19,.76],[21,.58],[22.5,.45],[24,.4]];
+function refCurve(c){
+ c.strokeStyle='#ffd23f';c.lineWidth=4;c.setLineDash([12,9]);c.beginPath();
+ const pts=REF.map(([h,v])=>[X(h),Yv(v)]);c.moveTo(...pts[0]);
+ for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i],mx=(p[0]+q[0])/2;c.bezierCurveTo(mx,p[1],mx,q[1],q[0],q[1])}
+ c.stroke();c.setLineDash([]);c.fillStyle='#ffd23f';c.font='700 19px system-ui,sans-serif';
+ [[4,.1,'creux 4h',-1],[10,.9,'pic 10h',-1],[14,.5,'creux 14h',1],[17.5,.86,'pic 17-18h',-1]].forEach(([h,v,t,d])=>{c.beginPath();c.arc(X(h),Yv(v),6,0,7);c.fill();c.fillText(t,X(h),Yv(v)+(d>0?30:-14))});
+}
+function drawPad(k){
+ const cv=$('cv'),c=cv.getContext('2d');T.draw[k]=T.draw[k]||[];
+ const redraw=()=>{axes(c);strokes(c,T.draw[k])};redraw();
+ let cur=null;
+ const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);cur=[pos(e)];T.draw[k].push(cur);e.preventDefault()});
+ cv.addEventListener('pointermove',e=>{if(!cur)return;cur.push(pos(e));redraw()});
+ const end=()=>{if(cur){cur=null;save()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ $('clr').onclick=()=>{T.draw[k]=[];save();redraw()};
+}
+
+/* ---------- correction ---------- */
+function auto(k){
+ const q=Q[k],t=norm(T.ans[k]);
+ if(q.sym)return q.sym.map(s=>!!t&&s[1].test(t));
+ return q.pts.map(p=>!!t&&!!p[2]&&p[2].test(t));
+}
+function qScore(k){
+ const q=Q[k],tk=T.tick[k];
+ if(q.sym)return Math.min(3,tk.filter(Boolean).length)*2/3;
+ return q.pts.reduce((s,p,j)=>s+(tk[j]?p[1]:0),0);
+}
+function finish(){
+ clearInterval(tick);T.dur=Date.now()-T.t0;T.tick={};T.ids.forEach(k=>T.tick[k]=auto(k));
+ delete S.cur;T.saved=false;correction();
+}
+function total(){return T.ids.reduce((s,k)=>s+qScore(k),0)}
+function record(){
+ T.ids.forEach(k=>S.last[k]=qScore(k));
+ if(!T.sub){const s=Math.round(total()*2)/2;if(T.saved)S.hist[S.hist.length-1].s=s;else{S.hist.push({d:Date.now(),s});T.saved=true}}
+ save();
+}
+function correction(){
+ record();
+ const max=T.ids.length*2,tot=total();
+ app.innerHTML=`<div class="top"><button data-go="home" aria-label="Accueil">✕</button><div class="mut">Correction · ${mm(T.dur)}</div></div>
+ <div class="card"><div class="score" id="tot">${fmt(Math.round(tot*2)/2)}<span style="font-size:24px;color:var(--mut)">/${max}</span></div>
+ <div class="mut" style="margin-top:6px">Coche ou décoche les éléments selon ce que tu as vraiment écrit : la note se met à jour.</div></div>
+ ${T.ids.map(k=>{const q=Q[k],tk=T.tick[k],sc=qScore(k);
+  const items=q.sym?q.sym.map((s,j)=>[s[0],tk[j],'']):q.pts.map((p,j)=>[p[0]+(p[2]?'':' (à vérifier toi-même)'),tk[j],fmt(p[1])+' pt']);
+  return `<div class="card"><span class="pts ${sc>=2?'full':sc<=0?'zero':'part'}" id="p${k}">${fmt(sc)}/2</span>
+   <div class="qn">QUESTION ${k+1}</div><div class="qt" style="font-size:17px">${esc(q.q)}</div>
+   <div class="ans ${T.ans[k]?'':'empty'}">${T.ans[k]?esc(T.ans[k]):'Pas de réponse'}</div>
+   ${q.draw?`<canvas id="cv${k}" width="700" height="380"></canvas><div class="note">En bleu ton dessin, en jaune pointillé la courbe attendue.</div>`:''}
+   <div class="small mut" style="margin:10px 0 2px">${q.sym?'Symptômes acceptés (3 suffisent, ⅔ pt chacun) :':'Éléments attendus :'}</div>
+   ${items.map((it,j)=>`<label class="kp"><input type="checkbox" data-k="${k}" data-j="${j}" ${it[1]?'checked':''}><span>${esc(it[0])}</span><span class="v">${it[2]}</span></label>`).join('')}
+   <div class="rep"><b>Corrigé :</b> ${esc(q.rep)}</div>${q.trap?`<div class="trap">⚠ ${esc(q.trap)}</div>`:''}</div>`}).join('')}
+ <button class="btn" data-go="home">Terminer</button>`;
+ T.ids.forEach(k=>{if(Q[k].draw){const c=$('cv'+k).getContext('2d');axes(c);refCurve(c);strokes(c,T.draw[k])}});
+}
+
+document.addEventListener('change',e=>{
+ const b=e.target;if(!b.matches('.kp input'))return;
+ const k=+b.dataset.k;T.tick[k][+b.dataset.j]=b.checked;
+ const sc=qScore(k),p=$('p'+k);p.textContent=fmt(sc)+'/2';p.className='pts '+(sc>=2?'full':sc<=0?'zero':'part');
+ $('tot').firstChild.textContent=fmt(Math.round(total()*2)/2);record();
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-go]');if(!b||b.disabled)return;const g=b.dataset.go;
+ if(g==='home'){if(T&&!T.tick&&S.cur){save()}T=null;return home()}
+ if(g==='full')return start(Q.map((_,i)=>i));
+ if(g==='shuffle')return start(Q.map((_,i)=>i).sort(()=>Math.random()-.5));
+ if(g==='weak')return start(Q.map((_,i)=>i).filter(i=>S.last[i]!=null&&S.last[i]<2),true);
+ if(g==='resume'){T=S.cur;return question()}
+ if(g==='prev'){T.i--;save();return question()}
+ if(g==='next'){if(T.i<T.ids.length-1){T.i++;save();return question()}
+  const blank=T.ids.filter(k=>!(T.ans[k]||'').trim()).length;
+  if(blank&&!confirm(blank+' question'+(blank>1?'s':'')+' sans réponse. Rendre quand même ?'))return;
+  return finish()}
+});
+home();
+}
+</script>
+<script src="../retour.js"></script>
+</body>
+</html>
