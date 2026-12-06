@@ -177,24 +177,41 @@ function end(){Q=[];app.innerHTML=`<h1>Séance terminée</h1><div class="trow"><
  <button class="btn" data-go="again">Encore une séance</button><button class="btn sec" data-go="home">Accueil</button>`}
 
 /* --- tableaux à trous --- */
-let T=null,hideLeft=false;
+let T=null,hideLeft=false,SER=null;
+const tState=t=>!S.t[t.id]?'new':due('t',t.id)?'due':'ok';
+function urgentOrder(ts){const r={due:0,new:1,ok:2};return [...ts].sort((a,b)=>r[tState(a)]-r[tState(b)]||((S.t[a.id]||{}).due||0)-((S.t[b.id]||{}).due||0))}
 function tableList(){
- Q=[];const ts=TABLES.filter(t=>on(t.d));
- const order=[...ts].sort((a,b)=>{const s=t=>!S.t[t.id]?1:due('t',t.id)?0:2;return s(a)-s(b)});
+ Q=[];SER=null;T=null;const ts=TABLES.filter(t=>on(t.d));
+ const order=urgentOrder(ts);
  const byCh=CH.filter(c=>on(c.k)).map(c=>[c,ts.filter(t=>t.d===c.k)]).filter(x=>x[1].length);
  app.innerHTML=`<div class="top"><button data-go="home">✕</button><div class="mut">Tableaux à trous</div></div>
  <h1>Tableaux à trous</h1><div class="mut">Les cases sont cachées : récite la ligne, touche-la pour vérifier, puis dis si tu savais.</div>
- ${order.length?`<button class="btn" data-table="${order[0].id}">Le plus urgent : ${esc(order[0].title)}</button>`:''}
- ${byCh.map(([c,l])=>`<div class="tlist"><div class="h">${c.icon} ${esc(c.code)} · ${esc(c.n)}</div>${l.map(t=>{const st=S.t[t.id];
-   return `<a href="#" data-table="${t.id}"><span class="dot ${!st?'':due('t',t.id)?'due':'ok'}"></span><span class="n">${esc(t.title)}</span><span class="x">${st&&st.best!=null?st.best+'/'+t.rows.length:t.rows.length+' lignes'}</span></a>`}).join('')}</div>`).join('')}`;
+ ${order.length?`<button class="btn" data-series="5">▶ Enchaîner 5 tableaux</button>
+ <div style="display:flex;gap:8px"><button class="btn sec" data-series="10">▶ 10 tableaux</button><button class="btn sec" data-series="all">▶ Tous (${ts.length})</button></div>
+ <p class="note">Les séries commencent par les tableaux à revoir, puis les nouveaux. Pour un seul chapitre, touche ▶ à côté de son nom.</p>`:'<p class="mut">Aucun chapitre sélectionné.</p>'}
+ ${byCh.map(([c,l])=>`<div class="tlist"><div class="h" style="display:flex;align-items:center;gap:8px"><span style="flex:1">${c.icon} ${esc(c.code)} · ${esc(c.n)}</span>${l.length>1?`<button class="chip" style="padding:5px 10px" data-series="ch:${c.k}">▶ ${l.length}</button>`:''}</div>${l.map(t=>{const st=S.t[t.id];
+   return `<a href="#" data-table="${t.id}"><span class="dot ${({new:'',due:'due',ok:'ok'})[tState(t)]}"></span><span class="n">${esc(t.title)}</span><span class="x">${st&&st.best!=null?st.best+'/'+t.rows.length:t.rows.length+' lignes'}</span></a>`}).join('')}</div>`).join('')}`;
 }
-function openTable(id){T={t:TABLES.find(x=>x.id===id),open:{},mark:{}};drawTable()}
+function startSeries(arg){
+ const ts=TABLES.filter(t=>on(t.d));let ids;
+ if(arg==='all')ids=ts.map(t=>t.id);
+ else if(arg.startsWith('ch:'))ids=ts.filter(t=>t.d===arg.slice(3)).map(t=>t.id);
+ else if(arg==='redo')ids=SER.res.filter(r=>r&&r.good<r.n).map(r=>r.id);
+ else ids=urgentOrder(ts).slice(0,+arg).map(t=>t.id);
+ if(!ids.length)return tableList();
+ SER={ids,k:0,res:[]};openTable(ids[0]);
+}
+function openTable(id){T={t:TABLES.find(x=>x.id===id),open:{},mark:{}};drawTable();scrollTo(0,0)}
 function drawTable(){
  const t=T.t,n=t.rows.length,done=Object.keys(T.mark).length,good=Object.values(T.mark).filter(Boolean).length;
- app.innerHTML=`<div class="top"><button data-go="tables" aria-label="Retour">←</button><div class="bar"><i style="width:${done/n*100}%"></i></div><span class="mut">${done}/${n}</span></div>
+ const inSer=SER&&SER.ids[SER.k]===t.id,last=inSer&&SER.k===SER.ids.length-1;
+ const endBtns=inSer?(last?`<button class="btn" data-go="bilan">Voir le bilan de la série</button>`:`<button class="btn" data-go="nextT">Tableau suivant →</button>`)+`<button class="btn sec" data-table="${t.id}" data-keep="1">Recommencer ce tableau</button>`
+   :`<button class="btn" data-go="tables">Autre tableau</button><button class="btn sec" data-table="${t.id}">Recommencer</button>`;
+ app.innerHTML=`<div class="top"><button data-go="${inSer?'stopSer':'tables'}" aria-label="Retour">←</button><div class="bar"><i style="width:${done/n*100}%"></i></div><span class="mut">${done}/${n}</span></div>
+ ${inSer?`<div class="qn" style="color:var(--y);font-weight:800;font-size:13px;letter-spacing:.06em">SÉRIE · TABLEAU ${SER.k+1}/${SER.ids.length}</div>`:''}
  <div class="mut">${esc(t.code)} · ${esc(CHN[t.d].n)}</div><h1 style="font-size:21px">${esc(t.title)}</h1>
  <div class="seg"><button class="${hideLeft?'':'on'}" data-side="r">Cacher les réponses</button><button class="${hideLeft?'on':''}" data-side="l">Cacher la 1re colonne</button></div>
- ${done===n?`<div class="trow ${good===n?'ok':''}"><div class="sum">${good}/${n}</div><div class="mut">${good===n?'Tableau su : il reviendra plus tard.':'Les lignes ratées : relis-les, le tableau reviendra vite.'}</div><button class="btn" data-go="tables">Autre tableau</button><button class="btn sec" data-table="${t.id}">Recommencer</button></div>`:''}
+ ${done===n?`<div class="trow ${good===n?'ok':''}"><div class="sum">${good}/${n}</div><div class="mut">${good===n?'Tableau su : il reviendra plus tard.':'Relis les lignes en rouge : ce tableau reviendra vite.'}</div>${endBtns}</div>`:''}
  ${t.rows.map((r,i)=>{const op=T.open[i],mk=T.mark[i];
    const cell=(v,h)=>h&&!op?'<span class="hid"></span>':esc(v||'—');
    const keyHidden=hideLeft;
@@ -203,13 +220,30 @@ function drawTable(){
    ${r.slice(1).map((v,j)=>`<div class="fld"><span class="l">${esc(t.head[j+1]||'')}</span><span class="v">${cell(v,!keyHidden)}</span></div>`).join('')}
    ${op&&mk===undefined?`<div class="rb"><button class="r0" data-mark="0" data-i="${i}">Raté</button><button class="r2" data-mark="1" data-i="${i}">Su</button></div>`:''}
    </div>`}).join('')}
+ ${done===n&&inSer?endBtns:''}
  <p class="note">Touche une ligne pour la découvrir.</p>`;
 }
 function markRow(i,ok){
- T.mark[i]=ok;const t=T.t,n=t.rows.length;
- if(Object.keys(T.mark).length===n){const good=Object.values(T.mark).filter(Boolean).length;
-  grade('t',t.id,good===n?2:good>=n*0.7?1:0);S.t[t.id].best=good;save()}
+ T.mark[i]=ok;const t=T.t,n=t.rows.length,done=Object.keys(T.mark).length===n;
+ if(done){const good=Object.values(T.mark).filter(Boolean).length;
+  grade('t',t.id,good===n?2:good>=n*0.7?1:0);S.t[t.id].best=good;save();
+  if(SER&&SER.ids[SER.k]===t.id)SER.res[SER.k]={id:t.id,good,n}}
  drawTable();
+ if(done){scrollTo({top:0,behavior:'smooth'});return}
+ const nx=[...document.querySelectorAll('.trow[data-row]')].find(el=>T.mark[+el.dataset.row]===undefined&&!T.open[+el.dataset.row]);
+ if(nx)nx.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function bilan(){
+ const res=SER.res.filter(Boolean),g=res.reduce((s,r)=>s+r.good,0),n=res.reduce((s,r)=>s+r.n,0),bad=res.filter(r=>r.good<r.n);
+ T=null;
+ app.innerHTML=`<div class="top"><button data-go="tables" aria-label="Retour">←</button><div class="mut">Bilan de la série</div></div>
+ <h1>Bilan de la série</h1>
+ <div class="trow ${bad.length?'':'ok'}"><div class="sum">${g}/${n}</div><div class="mut">lignes sues sur ${res.length} tableaux${bad.length?` · ${bad.length} tableau${bad.length>1?'x':''} à retravailler`:' · tout est su !'}</div></div>
+ <div class="tlist">${res.map(r=>{const t=TABLES.find(x=>x.id===r.id);return `<a href="#" data-table="${r.id}"><span class="dot ${r.good===r.n?'ok':'due'}"></span><span class="n">${esc(t.title)}</span><span class="x">${r.good}/${r.n}</span></a>`}).join('')}</div>
+ ${bad.length?`<button class="btn" data-series="redo">${bad.length>1?`Refaire les ${bad.length} tableaux ratés`:'Refaire le tableau raté'}</button>`:''}
+ <button class="btn ${bad.length?'sec':''}" data-series="5">Nouvelle série de 5</button>
+ <button class="btn sec" data-go="home">Accueil</button>`;
+ scrollTo(0,0);
 }
 
 /* --- évènements --- */
@@ -226,7 +260,11 @@ document.addEventListener('click',e=>{
  if(d.go==='again')return startCards(M);
  if(d.go==='cram')return startCards(M,true);
  if(d.go==='tables'){T=null;return tableList()}
- if(d.table)return openTable(d.table);
+ if(d.series)return startSeries(d.series);
+ if(d.go==='nextT'){SER.k++;return openTable(SER.ids[SER.k])}
+ if(d.go==='bilan')return bilan();
+ if(d.go==='stopSer'){if(SER.res.some(Boolean)&&confirm('Arrêter la série et voir le bilan ?'))return bilan();if(!SER.res.some(Boolean)){return tableList()}return}
+ if(d.table){if(SER&&!d.keep&&!(SER.ids[SER.k]===d.table))SER=null;return openTable(d.table)}
  if(d.side){hideLeft=d.side==='l';T.open={};T.mark={};return drawTable()}
  if(d.mark!==undefined)return markRow(+d.i,d.mark==='1');
  if(d.r!==undefined){if(flipped||checked!==null)rate(+d.r);return}
